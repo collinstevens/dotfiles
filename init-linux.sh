@@ -306,6 +306,14 @@ if ! command -v claude >/dev/null 2>&1; then
     fi
 fi
 
+if ! command -v ori >/dev/null 2>&1; then
+    curl -fsSL https://openrouter.ai/labs/ori/install.sh | bash
+    if ! command -v ori >/dev/null 2>&1; then
+        echo "Error: Ori was installed but ori is not available" >&2
+        exit 1
+    fi
+fi
+
 if ! command -v amp >/dev/null 2>&1; then
     curl -fsSL https://ampcode.com/install.sh | bash
     if ! command -v amp >/dev/null 2>&1; then
@@ -331,6 +339,7 @@ links=(
     ".config/amp/settings.json:$HOME/.config/amp/settings.json"
     "shared/AGENTS.md:$HOME/.config/amp/AGENTS.md"
     ".config/opencode/opencode.jsonc:$HOME/.config/opencode/opencode.jsonc"
+    ".ori/config.json:$HOME/.ori/config.json"
     ".claude/keybindings.json:$HOME/.claude/keybindings.json"
 )
 

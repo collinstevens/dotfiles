@@ -1,0 +1,5 @@
+{
+  "earlyAccess": true,
+  "channel": "alpha",
+  "loginMode": "oidc"
+}

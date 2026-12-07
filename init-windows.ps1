@@ -534,6 +534,19 @@ if (-not (Get-Command claude.exe -CommandType Application -ErrorAction SilentlyC
     }
 }
 
+if (-not (Get-Command ori.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+    & pwsh.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://openrouter.ai/labs/ori/install.ps1 | iex"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Error: unable to install Ori"
+        exit 1
+    }
+    Update-ProcessPath
+    if (-not (Get-Command ori.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+        Write-Error "Error: Ori was installed but ori.exe is not available"
+        exit 1
+    }
+}
+
 if (-not (Get-Command amp.exe -CommandType Application -ErrorAction SilentlyContinue)) {
     & pwsh.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://ampcode.com/install.ps1 | iex"
     if ($LASTEXITCODE -ne 0) {
@@ -565,6 +578,7 @@ $links = @(
     @{ Source = ".config\amp\settings.json"; Target = "$HOME\.config\amp\settings.json" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.config\amp\AGENTS.md" },
     @{ Source = ".config\opencode\opencode.jsonc"; Target = "$HOME\.config\opencode\opencode.jsonc" },
+    @{ Source = ".ori\config.json"; Target = "$HOME\.ori\config.json" },
     @{ Source = ".claude\keybindings.json"; Target = "$HOME\.claude\keybindings.json" },
     @{ Source = "powershell\profile.ps1"; Target = $PROFILE.AllUsersAllHosts },
     @{ Source = "powershell\performance.ps1"; Target = (Join-Path (Split-Path $PROFILE.AllUsersAllHosts -Parent) "performance.ps1") }
