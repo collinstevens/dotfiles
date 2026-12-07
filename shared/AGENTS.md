@@ -20,15 +20,59 @@
   - Code block samples interspersed in both "Motivation" and "How", optionally with comments, are usually much more readable than just backticks in prose.
   - No need for a test plan section.
   - Include "fixes ..." for fixing github issues or linear tickets, to autolink.
+- After pushing to a branch with an open PR, including through `gh stack`, update the PR title and description to match the branch's full diff. Describe the PR as it now stands, not its history.
 
 # GitHub Stacked Pull Requests
 
 - GitHub has native support for stacked pull requests. When working with stacked branches or stacked PRs on GitHub, prefer GitHub's official `gh stack` CLI extension. Install it if needed with `gh extension install github/gh-stack`.
-- A stack is an ordered chain of dependent PRs: the bottom PR targets the trunk branch, and each higher PR targets the branch below it. GitHub links the PRs as a stack and shows the diff for each layer. All branches must be in the same repository; cross-fork stacks are unsupported.
-- Use `gh stack init [branches...]` to create a stack or adopt existing branches, `gh stack add <branch>` to add a layer, and `gh stack checkout` / `view` / `up` / `down` to inspect and navigate stacks. `gh stack modify` interactively restructures layers.
-- `gh stack submit` pushes branches and creates or updates PRs and their GitHub stack. `gh stack rebase` cascades changes through dependent branches. `gh stack sync` fetches, rebases, pushes, and synchronizes PR state; it does not open new PRs. `gh stack push` only pushes branches. Existing signing, history-rewrite, and push requirements still apply.
-- `gh stack merge` merges stacked PRs from the bottom up. Merging a higher layer includes the unmerged layers below it.
+- `gh stack sync` does not open new PRs. Use `gh stack submit` for that. Existing signing, history-rewrite, and push requirements still apply to every `gh stack` command.
+- GitHub won't change the base of a PR that belongs to a stack. To reorder or retarget layers, run `gh stack unstack <stack-number>`, change the bases, and run `gh stack link <bottom> ... <top>` in the new order. `gh stack modify` is interactive only. Never hand-edit `.git/gh-stack`.
+- Retarget PR bases before force-pushing reordered branches. If a push makes a PR's head reachable from its base, GitHub marks the PR as merged, and it can't be reopened.
+- `gh stack link` takes PR numbers or branches from bottom to top and links PRs that were stacked by hand. It may warn that it failed to set the bottom PR's base to `master` in a repository whose trunk is `main`. The stack is still created, so confirm the bases with `gh pr view`.
+- `gh stack link` refuses a PR with auto-merge enabled, and `gh stack unstack` leaves queued or auto-merge PRs in the stack. Run `gh pr merge <number> --disable-auto` first.
+- Every stack change on GitHub notifies the PRs' reviewers and subscribers. Plan a restructure as one unstack and one link instead of repeated edits. When the user wants PRs stacked by hand, link them only when it's time to merge.
 - The feature is in public preview. Check `gh stack --help`, the [GitHub stacked PR documentation](https://docs.github.com/en/pull-requests/how-tos/stacked-pull-requests), and the [gh-stack repository](https://github.com/github/gh-stack) for current behavior and command flags.
+
+## Merging a stack
+
+- When asked to merge a stack, try `gh stack merge [<stack-or-pr-number>] --yes` first, before merging the layers one at a time or scripting a loop that waits for each merge, rebases the next layer, and requeues it.
+- If GitHub rejects the stack merge for a reason you can't fix, report the rejection to the user and ask before falling back to one-at-a-time merges. A required check whose workflow runs only on PRs that target the trunk never reports on higher layers. Whether a stack merge requires that check on every layer is unconfirmed.
+- `gh stack merge` merges every PR up to and including the chosen one in a single all-or-nothing operation. If any PR can't merge, none do. With a merge queue, it adds the PRs to the queue together.
+- `gh stack merge` checks only that each PR is open and not a draft. GitHub evaluates rulesets when the merge runs. Before merging, confirm that every PR in the stack has passed its required checks and has no unresolved review threads. After a rebase or push to any layer, wait for that layer's checks to finish again.
+
+# GitHub Merge Queues
+
+- Before merging, check whether the target branch uses a merge queue: `gh api repos/<owner>/<repo>/rules/branches/<branch> --jq '.[].type'` prints `merge_queue` when it does.
+- With a merge queue, `gh pr merge <number>` adds the PR to the queue, and `gh pr merge <number> --auto` queues it once its checks pass. The queue's rule sets the merge method, so omit `--squash`, `--merge`, and `--rebase`.
+- `gh pr view --json` has no merge queue field. Read the queue through GraphQL:
+  ```sh
+  gh api graphql -f query='{repository(owner:"<owner>",name:"<repo>"){mergeQueue(branch:"main"){entries(first:20){nodes{state pullRequest{number}}}}}}'
+  ```
+- Every PR the queue merges becomes its own commit on the trunk and starts the trunk's push workflows, including deploys. Merge dependent PRs together with `gh stack merge` instead of queuing them one by one.
+- Workflows that produce required checks must also run on `merge_group`. Otherwise queued PRs wait for checks that never report.
+
+# GitHub Actions Job Logs
+
+- A finished job's log is readable while the rest of its run is still in progress, including a run that is waiting on a deployment approval. Fetch it by job ID:
+  ```sh
+  gh run view <run-id> --repo <owner>/<repo> --json jobs --jq '.jobs[] | "\(.databaseId)\t\(.conclusion // .status)\t\(.name)"'
+  gh api --allow-escape-sequences repos/<owner>/<repo>/actions/jobs/<job-id>/logs | sed 's/\x1b\[[0-9;]*m//g'
+  ```
+- Without `--allow-escape-sequences`, `gh api` prints nothing to stdout for a log that contains color codes and reports `the response contains terminal escape sequences` on stderr. Terraform output always contains them.
+- `gh run view --log` and `--log-failed` refuse with `run <id> is still in progress; logs will be available when it is complete` until the whole run completes. That message describes the CLI command, not GitHub. Use the job endpoint instead.
+- Never redirect stderr to `/dev/null` or `$null` on a command whose output you're about to interpret. If a command prints nothing, rerun it with stderr visible before concluding anything from the empty output.
+- Before telling me that a platform or tool can't do something, read the actual error message. Empty output is not evidence of a limitation.
+
+# GitHub API Rate Limits
+
+- Every `gh` call from every session, agent, and tool on this machine draws on one quota of 5,000 REST requests per hour. GraphQL has its own quota of 5,000 points per hour. `gh api rate_limit` costs nothing and shows both.
+- Never poll GitHub in a loop without an iteration cap. Write `for i in $(seq 1 30)`, not `while true`. Exit on every terminal state, including failure, cancellation, and a closed PR. An uncapped background loop can outlive its session and drain the quota for days.
+- Wait at least 60 seconds between polls. Pass `--interval 60` to `gh run watch` and `gh pr checks --watch`, whose defaults are 3 and 10 seconds.
+- Never call `gh run view` once per run inside a polling loop. One `gh run list --json databaseId,status,conclusion` covers many runs in one request. Call `gh run view` only for a run whose state changed.
+- To watch several PRs, send one GraphQL query that reads each PR's `statusCheckRollup` instead of one `gh pr view` or `gh pr checks` per PR.
+- Stop a background poll when its answer no longer matters.
+- `gh search code` allows 10 requests per minute. Pause between searches when looping over search terms.
+- After `API rate limit exceeded`, read the reset time from `gh api rate_limit` and wait for it. Never retry in a loop.
 
 # Git Worktrees
 
@@ -101,7 +145,7 @@ Use the [.NET diagnostic tools](https://learn.microsoft.com/en-us/dotnet/core/di
 
 # GitHub References
 - Never write a bare `#1416` outside GitHub. It hides whether the number is an issue or a PR, and which repository it belongs to.
-- In terminal replies, write every issue, PR, and Actions reference as its bare full URL so I can click it. Never write the shorthand `octo-repo#1416` or the path form `octo-repo/pull/1416` there. Repeat the full URL on every mention, including references to the current repository.
+- In terminal replies, write every issue, PR, and Actions reference as its bare full URL so I can click it. Never write the shorthand `octo-repo#1416` there. Repeat the full URL on every mention, including references to the current repository.
   ```
   https://github.com/octo-org/octo-repo/pull/1416
   https://github.com/octo-org/octo-repo/issues/905
