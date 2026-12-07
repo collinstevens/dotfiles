@@ -453,6 +453,19 @@ if (-not (Get-Command claude.exe -CommandType Application -ErrorAction SilentlyC
     }
 }
 
+if (-not (Get-Command amp.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+    & pwsh.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://ampcode.com/install.ps1 | iex"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Error: unable to install Amp"
+        exit 1
+    }
+    Update-ProcessPath
+    if (-not (Get-Command amp.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+        Write-Error "Error: Amp was installed but amp.exe is not available"
+        exit 1
+    }
+}
+
 $links = @(
     @{ Source = ".gitconfig"; Target = "$HOME\.gitconfig" },
     @{ Source = ".gitconfig-windows"; Target = "$HOME\.gitconfig-windows" },
@@ -468,6 +481,8 @@ $links = @(
     @{ Source = ".codex\rules\default.rules"; Target = "$HOME\.codex\rules\default.rules" },
     @{ Source = ".grok\config.toml"; Target = "$HOME\.grok\config.toml" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.grok\AGENTS.md" },
+    @{ Source = ".config\amp\settings.json"; Target = "$HOME\.config\amp\settings.json" },
+    @{ Source = "shared\AGENTS.md"; Target = "$HOME\.config\amp\AGENTS.md" },
     @{ Source = ".config\opencode\opencode.jsonc"; Target = "$HOME\.config\opencode\opencode.jsonc" },
     @{ Source = ".claude\keybindings.json"; Target = "$HOME\.claude\keybindings.json" },
     @{ Source = "powershell\profile.ps1"; Target = $PROFILE.AllUsersAllHosts },

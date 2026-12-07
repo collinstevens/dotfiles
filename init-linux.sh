@@ -246,6 +246,14 @@ if ! command -v claude >/dev/null 2>&1; then
     fi
 fi
 
+if ! command -v amp >/dev/null 2>&1; then
+    curl -fsSL https://ampcode.com/install.sh | bash
+    if ! command -v amp >/dev/null 2>&1; then
+        echo "Error: Amp was installed but amp is not available" >&2
+        exit 1
+    fi
+fi
+
 links=(
     ".bashrc:$HOME/.bashrc"
     ".tmux.conf:$HOME/.tmux.conf"
@@ -260,6 +268,8 @@ links=(
     ".codex/rules/default.rules:$HOME/.codex/rules/default.rules"
     ".grok/config.toml:$HOME/.grok/config.toml"
     "shared/AGENTS.md:$HOME/.grok/AGENTS.md"
+    ".config/amp/settings.json:$HOME/.config/amp/settings.json"
+    "shared/AGENTS.md:$HOME/.config/amp/AGENTS.md"
     ".config/opencode/opencode.jsonc:$HOME/.config/opencode/opencode.jsonc"
     ".claude/keybindings.json:$HOME/.claude/keybindings.json"
 )

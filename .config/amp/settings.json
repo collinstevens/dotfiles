@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ampcode.com/cli-settings.schema.json",
+  "amp.git.commit.coauthor.enabled": false,
+  "amp.keymap": {
+    "prompt.pasteImageFromClipboard": [
+      "ctrl+v",
+      "ctrl+shift+v"
+    ]
+  },
+  "amp.updates.mode": "auto"
+}
