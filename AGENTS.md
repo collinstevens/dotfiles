@@ -52,6 +52,9 @@ The shared config sets `core.safecrlf=warn` to warn about irreversible line-endi
 
 The repo root `AGENTS.md` provides project guidance and is **not** installed. Maintain shared cross-project instructions in `shared/AGENTS.md`; all platform installers copy it to `$HOME/.codex/AGENTS.md`, `$HOME/.grok/AGENTS.md`, and `$HOME/.claude/CLAUDE.md`.
 
+### Shared skills
+Each directory in `shared/skills/` is one skill, with a `SKILL.md`, an `agents/openai.yaml` for Codex, and any `references/` or `scripts/` it needs. All installers replace `$HOME/.claude/skills/<skill>` and `$HOME/.codex/skills/<skill>` with a copy of the whole directory, so adding a skill does not require changing the installers. Skills that exist only in the home directories are left alone, and removing a skill from the repository does not remove installed copies.
+
 ### Global mise tools
 Each platform installer lists the global tools in `miseTools` or `mise_tools`, runs `mise use --global` with `@latest` for each, and sets `auto_update = false` on each entry with `mise config set --global`. Keep the three lists identical, and keep the global tools list in `shared/AGENTS.md` in sync with them. Automatic updates are disabled because the update check blocks the first shell of the day. The installers also unset `self_update.auto` for the same reason. Run `mise upgrade --global` to update the tools, and run `mise self-update` to update mise itself. Mise holds new releases for its default 24-hour `minimum_release_age`. Tools outside the list are left alone.
 

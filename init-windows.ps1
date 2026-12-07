@@ -464,13 +464,7 @@ $links = @(
     @{ Source = ".claude\check-shell-command.js"; Target = "$HOME\.claude\check-shell-command.js" },
     @{ Source = ".claude\reap-orphaned-shells.js"; Target = "$HOME\.claude\reap-orphaned-shells.js" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.claude\CLAUDE.md" },
-    @{ Source = "shared\skills\narrative-rewrite\SKILL.md"; Target = "$HOME\.claude\skills\narrative-rewrite\SKILL.md" },
-    @{ Source = "shared\skills\git-cleanup\SKILL.md"; Target = "$HOME\.claude\skills\git-cleanup\SKILL.md" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.codex\AGENTS.md" },
-    @{ Source = "shared\skills\narrative-rewrite\SKILL.md"; Target = "$HOME\.codex\skills\narrative-rewrite\SKILL.md" },
-    @{ Source = "shared\skills\git-cleanup\SKILL.md"; Target = "$HOME\.codex\skills\git-cleanup\SKILL.md" },
-    @{ Source = "shared\skills\narrative-rewrite\agents\openai.yaml"; Target = "$HOME\.codex\skills\narrative-rewrite\agents\openai.yaml" },
-    @{ Source = "shared\skills\git-cleanup\agents\openai.yaml"; Target = "$HOME\.codex\skills\git-cleanup\agents\openai.yaml" },
     @{ Source = ".codex\rules\default.rules"; Target = "$HOME\.codex\rules\default.rules" },
     @{ Source = ".grok\config.toml"; Target = "$HOME\.grok\config.toml" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.grok\AGENTS.md" },
@@ -512,6 +506,20 @@ foreach ($link in $links) {
     }
     Copy-Item -Path $sourceFile -Destination $target
     Write-Host "Copied: $sourceFile -> $target"
+}
+
+foreach ($skill in Get-ChildItem -Path (Join-Path $PSScriptRoot "shared\skills") -Directory) {
+    foreach ($skillsRoot in "$HOME\.claude\skills", "$HOME\.codex\skills") {
+        $target = Join-Path $skillsRoot $skill.Name
+        if (Test-Path $target) {
+            Remove-Item $target -Recurse -Force
+        }
+        if (-not (Test-Path $skillsRoot)) {
+            New-Item -ItemType Directory -Path $skillsRoot -Force | Out-Null
+        }
+        Copy-Item -Path $skill.FullName -Destination $target -Recurse
+        Write-Host "Copied: $($skill.FullName) -> $target"
+    }
 }
 
 $noAgentSummaryPreload = (Join-Path $HOME ".claude\no-agent-summary.js").Replace('\', '/')

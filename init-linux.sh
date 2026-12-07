@@ -256,13 +256,7 @@ links=(
     ".claude/no-agent-summary.js:$HOME/.claude/no-agent-summary.js"
     ".claude/check-shell-command.js:$HOME/.claude/check-shell-command.js"
     "shared/AGENTS.md:$HOME/.claude/CLAUDE.md"
-    "shared/skills/narrative-rewrite/SKILL.md:$HOME/.claude/skills/narrative-rewrite/SKILL.md"
-    "shared/skills/git-cleanup/SKILL.md:$HOME/.claude/skills/git-cleanup/SKILL.md"
     "shared/AGENTS.md:$HOME/.codex/AGENTS.md"
-    "shared/skills/narrative-rewrite/SKILL.md:$HOME/.codex/skills/narrative-rewrite/SKILL.md"
-    "shared/skills/git-cleanup/SKILL.md:$HOME/.codex/skills/git-cleanup/SKILL.md"
-    "shared/skills/narrative-rewrite/agents/openai.yaml:$HOME/.codex/skills/narrative-rewrite/agents/openai.yaml"
-    "shared/skills/git-cleanup/agents/openai.yaml:$HOME/.codex/skills/git-cleanup/agents/openai.yaml"
     ".codex/rules/default.rules:$HOME/.codex/rules/default.rules"
     ".grok/config.toml:$HOME/.grok/config.toml"
     "shared/AGENTS.md:$HOME/.grok/AGENTS.md"
@@ -291,6 +285,16 @@ for link in "${links[@]}"; do
     mkdir -p "$(dirname "$target")"
     cp "$source_file" "$target"
     echo "Copied: $source_file -> $target"
+done
+
+for skill_dir in "$SCRIPT_DIR"/shared/skills/*/; do
+    skill="$(basename "$skill_dir")"
+    for skills_root in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+        rm -rf "${skills_root:?}/$skill"
+        mkdir -p "$skills_root"
+        cp -R "${skill_dir%/}" "$skills_root/$skill"
+        echo "Copied: ${skill_dir%/} -> $skills_root/$skill"
+    done
 done
 
 for link in "${system_files[@]}"; do
