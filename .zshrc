@@ -28,10 +28,10 @@ cddir() {
     mkdir -p -- "$1" && builtin cd -- "$1"
 }
 
-alias cy='claude --dangerously-skip-permissions'
-alias cys='claude --dangerously-skip-permissions --setting-sources=user'
-alias cyc='claude --dangerously-skip-permissions --chrome'
-alias cysc='claude --dangerously-skip-permissions --setting-sources=user --chrome'
+alias cy='claude --remote-control --dangerously-skip-permissions'
+alias cys='claude --remote-control --dangerously-skip-permissions --setting-sources=user'
+alias cyc='claude --remote-control --dangerously-skip-permissions --chrome'
+alias cysc='claude --remote-control --dangerously-skip-permissions --setting-sources=user --chrome'
 
 autoload -Uz compinit && compinit
 

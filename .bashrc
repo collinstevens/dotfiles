@@ -74,11 +74,11 @@ cddir() {
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
-alias cj='container=lxc firejail --profile=~/claude.firejail.profile --read-write=$PWD claude --dangerously-skip-permissions'
-alias cy='claude --dangerously-skip-permissions'
-alias cys='claude --dangerously-skip-permissions --setting-sources=user'
-alias cyc='claude --dangerously-skip-permissions --chrome'
-alias cysc='claude --dangerously-skip-permissions --setting-sources=user --chrome'
+alias cj='container=lxc firejail --profile=~/claude.firejail.profile --read-write=$PWD claude --remote-control --dangerously-skip-permissions'
+alias cy='claude --remote-control --dangerously-skip-permissions'
+alias cys='claude --remote-control --dangerously-skip-permissions --setting-sources=user'
+alias cyc='claude --remote-control --dangerously-skip-permissions --chrome'
+alias cysc='claude --remote-control --dangerously-skip-permissions --setting-sources=user --chrome'
 
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
