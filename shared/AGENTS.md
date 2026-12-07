@@ -2,12 +2,8 @@
 
 - Don't push to main/master unless asked, branches are chill though.
 - Unless the user says otherwise, when asked to push, usually assume that means a branch if you're currently on main/master, and create a PR if there's not already one for the branch.
-- Commit signing is automatic. `commit.gpgsign` signs every commit made by `git commit`, `git commit --amend`, `git rebase`, `git cherry-pick`, and `git merge`. Never check signatures after these commands, and never check signatures on commits you didn't create.
-- Some tools write commits without signing them: `git commit-tree` without `-S`, `git filter-branch`, `git filter-repo`, `git fast-import`, and custom history-rewrite scripts. Prefer the porcelain commands above. If you rewrote commits with one of these tools, list any unsigned commits in the rewritten range before pushing. The check reads the signature header and skips verification, so it needs no allowed-signers file:
-  ```sh
-  git rev-list <base>..HEAD | while read c; do git cat-file -p "$c" | grep -q '^gpgsig' || echo "$c"; done
-  ```
-  No output means every rewritten commit is signed. Re-sign any listed commit with `git rebase --exec 'git commit --amend --no-edit -S' <base>`, or add `--root` instead of `<base>` when the range includes the root commit. Don't use `git log --show-signature`, `git verify-commit`, or `%G?` for this check. Their output comes from verification and reports signed commits as unsigned when no allowed-signers file is configured.
+- Commit signing is automatic. `commit.gpgsign` signs every commit made by `git commit`, `git commit --amend`, `git rebase`, `git cherry-pick`, and `git merge`. Never check signatures after these commands, and never check signatures on commits you didn't create. Don't use `git log --show-signature`, `git verify-commit`, or `%G?`. With no allowed-signers file configured, they report signed commits as unsigned.
+- Some tools write commits without signing them: `git commit-tree` without `-S`, `git filter-branch`, `git filter-repo`, `git fast-import`, and custom history-rewrite scripts. Prefer the porcelain commands above. If you rewrote commits with one of these tools, re-sign them before pushing with `git rebase --exec 'git commit --amend --no-edit -S' <base>`, or add `--root` instead of `<base>` when the range includes the root commit.
 - Keep a local recovery reference before rewriting published history. When pushing rewritten history is authorized, use `--force-with-lease=<ref>:<expected-remote-commit>` with an explicit expected remote commit.
 - Use conventional commits https://www.conventionalcommits.org/en/v1.0.0
 
@@ -97,30 +93,25 @@
   - Package managers: `aube`, `npm`, and `pnpm`.
   - Temporal: `temporal` (from `aqua:temporalio/cli`) and its `temporal cloud` extension (from `github:temporalio/cloud-cli`).
   - Other CLIs: `aspire`, `git-lfs`, `jq`, `rg`, `wrangler` (from `npm:wrangler`), and `yq`.
-- Global tools don't update automatically. Run `mise upgrade --global` to update them.
+- On Windows, `jq` writes CRLF line endings, even in Git Bash. When its output feeds another command through `$(...)`, `mapfile`, `read`, `xargs`, or a comparison, pass `-b` (`--binary`, Windows only) or pipe it through `tr -d '\r'`. Otherwise every value keeps a trailing `\r`. jq reports no error, and the next tool fails later with a misleading message, such as an Azure managed identity whose client ID no longer matches.
+
+# Interpreters and Runaway Output
+
+- On Windows, never run `python`, `python3`, or another interpreter with empty stdin from Git Bash. An empty heredoc or `</dev/null` starts the interactive REPL instead of exiting. Under Python 3.13, the REPL fails to read the console size and prints the same traceback in an endless loop. One such command wrote 89 GB to its captured output in eight hours and filled `C:\`.
+- Never leave a placeholder such as `python3 - file <<'EOF'` with an empty body in a command. Delete it. Pass a real program through `-c`, a script file, or a non-empty heredoc.
+- When a command times out and keeps running in the background, decide right then whether its result still matters. If it doesn't, stop it before doing anything else. Never finish a task while a background command that nothing waits for is still running.
+- Bound the output of any command that can loop or stream. Wrap it in `timeout`, or pipe it through `head -c` or `tail`.
 
 # .NET Guidance
 
-Use the [.NET diagnostic tools](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/tools-overview) to investigate application behavior:
-
-- [dotnet-counters](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-counters): Monitor runtime metrics such as CPU usage and exception rates for an initial performance check.
-- [dotnet-coverage](https://learn.microsoft.com/en-us/dotnet/core/additional-tools/dotnet-coverage): Collect code coverage from .NET processes and merge coverage reports to identify unexercised code.
-- [dotnet-debug](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-debug): Interactively inspect live CoreCLR processes and memory dumps with SOS commands. Currently unsupported on macOS.
-- [dotnet-dump](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-dump): Collect process dumps and analyze managed state offline without a native debugger.
-- [dotnet-gcdump](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-gcdump): Capture the managed heap of a running process to investigate object counts, sizes, and references. Collection triggers a full GC.
-- [dotnet-monitor](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-monitor): Expose diagnostic collection over HTTP and collect dumps, traces, logs, and metrics on demand or through automated rules.
-- [dotnet-trace](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-trace): Capture runtime events and profiling traces to investigate slow execution and performance bottlenecks.
-- [dotnet-stack](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-stack): Print managed thread stacks from a running process for a quick view of what threads are doing.
-- [dotnet-symbol](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-symbol): Download symbols and runtime debugging files needed to analyze dumps, including dumps from another machine.
-- [dotnet-debugger-extensions](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-debugger-extensions): Install .NET extensions for LLDB or WinDbg/cdb to inspect runtime state. Includes SOS functionality and additional commands.
-- [dotnet-sos](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-sos): Install the SOS extension for inspecting managed state in native debuggers. Prefer dotnet-debugger-extensions for new setups; their extension installations overwrite each other.
-- [dotnet-dsrouter](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-dsrouter): Connect local diagnostic tools to .NET apps on Android, iOS, and tvOS devices or simulators. Intended for development and testing.
+- The [.NET diagnostic tools](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/tools-overview), such as `dotnet-counters`, `dotnet-trace`, `dotnet-dump`, `dotnet-gcdump`, and `dotnet-stack`, are installed globally. Use them to investigate application behavior.
 
 # Code Comments
 
 - Never write new code comments. If code seems to need a comment, rewrite the code to be self-explanatory instead.
 - When modifying code, delete any existing comments the change invalidates.
 - Leave existing comments alone when the code they relate to isn't being modified.
+- These rules govern only code I ask you to write or change. They are not review criteria. When reviewing a PR, diff, or someone else's code, never flag comments for existing or being added. Flag a comment only when it is wrong, misleading, or stale relative to the code.
 
 # Tests
 
@@ -128,18 +119,19 @@ Use the [.NET diagnostic tools](https://learn.microsoft.com/en-us/dotnet/core/di
 - Avoid tautological tests and change-detector tests that mirror implementation details or derive expected results from the same logic being tested. Test observable behavior against independently defined expectations; refactoring that preserves behavior should not require mechanical test updates.
 - If a code change breaks an existing test, check whether it caught a regression or merely detected an implementation change. Fix regressions; rewrite or remove change-detector tests instead of mechanically updating them.
 - Temporary tests are allowed to confirm behavior or validate an assumption, but remove them before committing so they are never left in the tree.
+- These rules govern only code I ask you to write or change. They are not review criteria. When reviewing a PR, diff, or someone else's code, never flag tests for existing or being added. Flag a test only when it is broken, tautological, or a change detector.
 
 # Writing Style
 - Applies to everything written: replies, commit messages, PR descriptions, review comments, docs.
 - Never tack a commentary clause onto a sentence. No `, and that ...`, `, and this ...`, or `, which ...` where the pronoun stands for the whole preceding clause. End the sentence, then state the consequence as its own sentence with a concrete subject.
-- Never use dramatic temporal hinges: `the moment X`, `as sonn as X`, `the day X`, `the second X`. Write `if X` or `when X`.
+- Never use dramatic temporal hinges: `the moment X`, `as soon as X`, `the day X`, `the second X`. Write `if X` or `when X`.
 - Always use the Oxford comma. Write `milk, eggs, and cheese`, not `milk, eggs and cheese`.
 - Use `that` for restrictive clauses and `which` with a comma for nonrestrictive clauses. Write `the file that failed` and `the installer, which runs on Windows,`.
 - Hyphenate compound modifiers before a noun, but not after it, and never after an `-ly` adverb. Write `a well-known tool`, `the tool is well known`, and `a highly rated tool`.
 - Use lowercase after a colon unless a proper noun follows or the colon introduces two or more sentences. Write `The build failed: the token expired.`
 - Form possessives of names ending in `s` with `'s`, and of plurals ending in `s` with only an apostrophe. Write `James's commit` and `the users' settings`.
 - Follow `e.g.` and `i.e.` with a comma and keep them in parentheses or notes. In running text, write `for example` or `that is`.
-- Use an unspaced em dash for a break in a sentence and an en dash for number ranges. Write `passed—mostly—on Windows` and `pages 10–15`.
+- Use an unspaced em dash for a break in a sentence and an en dash for number ranges. Never put spaces around an em dash. Write `passed—mostly—on Windows`, not `passed — mostly — on Windows`, and `pages 10–15`.
 - Omit periods in abbreviations. Write `US`, `PhD`, and `CEO`.
 - Spell out zero through nine and use numerals for 10 and up. Use numerals for all related numbers in the same context: `5 of the 12 builds`. Always use numerals with units and for versions, identifiers, decimals, and literal values. Spell out or reword a number that starts a sentence.
 
