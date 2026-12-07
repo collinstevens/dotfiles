@@ -45,8 +45,8 @@ The shared config sets `core.safecrlf=warn` to warn about irreversible line-endi
 `.gitattributes` uses `* text=auto eol=lf` to normalize detected text files to LF in Git and check them out with LF on every platform. `*.bat` and `*.cmd` are normalized to LF in Git but checked out with CRLF. The iTerm2 preferences plist is marked `-text` to prevent conversion. These attributes control this repository's line endings independently of `core.autocrlf`.
 
 ### What each installer manages
-- All installers: Git, GitHub CLI, the `github/gh-stack` CLI extension, a `gh` login with the `admin:public_key` and `admin:ssh_signing_key` scopes, registration of `$HOME/.ssh/id_ed25519.pub` as a GitHub authentication and signing key when either is missing, and `mise` installation as needed, global mise tools, .NET diagnostic tools, shared Git config and global ignores, shared agent instructions, platform-specific Claude settings/status line, Claude keybindings, Claude Code through its native installer when `claude` is missing (it updates itself afterward), the Claude agent-summary preload, the user-scope Excalidraw+ MCP server for Claude (`.claude/configure-mcp.ps1` or `.claude/configure-mcp.sh`, authenticated with the `EXCALIDRAW_API_KEY` environment variable and skipped when `claude` is not installed or the variable is unset), Codex rules and merged configuration, Grok and OpenCode configuration, and SSH public key authorization.
-- `init-windows.ps1`: PowerToys, a blocking winget pin on PowerShell, Windows Git config, WSL config, Hack Nerd Font installation, mise shims in the user PATH, the all-users PowerShell profile and performance helper, Windows Terminal installation when it is missing and its settings, and `/etc/wsl.conf` inside the default WSL distribution when available.
+- All installers: Git, GitHub CLI, the `github/gh-stack` CLI extension, a `gh` login with the `admin:public_key` and `admin:ssh_signing_key` scopes, registration of `$HOME/.ssh/id_ed25519.pub` as a GitHub authentication and signing key when either is missing, and `mise` installation as needed, global mise tools, .NET diagnostic tools, shared Git config and global ignores, shared agent instructions, platform-specific Claude settings/status line, Claude keybindings, the Claude shell-command hook, Claude Code through its native installer when `claude` is missing (it updates itself afterward), the Claude agent-summary preload, the user-scope Excalidraw+ MCP server for Claude (`.claude/configure-mcp.ps1` or `.claude/configure-mcp.sh`, authenticated with the `EXCALIDRAW_API_KEY` environment variable and skipped when `claude` is not installed or the variable is unset), Codex rules and merged configuration, Grok and OpenCode configuration, and SSH public key authorization.
+- `init-windows.ps1`: PowerToys, a blocking winget pin on PowerShell, Windows Git config, WSL config, Hack Nerd Font installation, mise shims in the user PATH, the all-users PowerShell profile and performance helper, the Claude orphaned-shell reaper, Windows Terminal installation when it is missing and its settings, and `/etc/wsl.conf` inside the default WSL distribution when available.
 - `init-linux.sh`: bash, tmux installation and configuration, mise shims and `$HOME/.local/bin` in login profile PATH setup, `/etc/wsl.conf`, and Ptyxis settings when `dconf` is available.
 - `init-macos.sh`: zsh configuration and login profile, macOS Git config, tmux installation and configuration, LinearMouse, the keyboard LaunchAgent, and iTerm2 preferences.
 
@@ -61,6 +61,23 @@ Install mise with its official script, never a package manager: `irm https://mis
 The .NET SDK is one of the global mise tools, and each platform installer installs the diagnostic tools inline through `mise exec dotnet@latest`. The SDK includes the .NET and ASP.NET Core runtimes. Rerunning an installer also updates the diagnostic tools to their newest releases.
 
 Tools are installed with `dotnet tool install --global`; this also updates existing tools. Most tools use `--allow-roll-forward`. `dotnet-symbol` already enables major-version roll-forward with a legacy setting that conflicts with that flag. Shell PATH setup includes `$HOME/.dotnet/tools`, and mise activation supplies `DOTNET_ROOT`. macOS skips the unsupported `dotnet-debug` tool. Debugger registration through `dotnet-sos install` or `dotnet-debugger-extensions install` remains a separate step; these commands overwrite the same extension installation.
+
+### Claude shell-command hook
+`.claude/check-shell-command.js` is a `PostToolUse` and `PostToolUseFailure` hook for the Bash and PowerShell tools, registered in both Claude settings files and run with the global mise `node`. It never blocks a command. It adds advice for the model in three cases:
+
+- A `gh` or `az` command discards stderr and prints nothing. The hook tells the model to rerun it with stderr visible before concluding anything.
+- A `gh` command runs in a loop that has no iteration cap, such as `while true`.
+- A `gh` command polls more often than every 30 seconds, through a loop's `sleep` or through `gh run watch` or `gh pr checks --watch` with a short or default interval.
+
+`shared/AGENTS.md` states the same rules for Codex and Grok, which have no hook. If `node` is missing, the hook does nothing.
+
+### Claude orphaned-shell reaper
+`.claude/reap-orphaned-shells.js` is a Windows-only `SessionStart` hook, registered in `.claude/settings-windows.json` and installed by `init-windows.ps1`. Background shells that the Bash and PowerShell tools start can survive their Claude session on Windows. Three such `gh` polling loops once used the whole GitHub REST quota for three days. The hook starts a detached copy of itself, so it does not delay the session, and kills the process tree of every orphaned tool shell:
+
+- A Bash tool shell is orphaned when the shell snapshot under `$HOME/.claude/shell-snapshots` that its command line sources no longer exists and no living non-shell process is its ancestor. Claude Code deletes the snapshot when a session ends, so a live session's detached shells are left alone.
+- A PowerShell tool shell, recognized by `CLAUDE_CODE_SHELL_LAUNCHER_SCRIPT` in its command line, is orphaned when no living non-shell process is its ancestor.
+
+Each kill is appended to `$HOME/.claude/reaped-shells.log`. A background command that should outlive its session must not be started through a Claude tool shell.
 
 ### Claude agent-summary preload
 `.claude/no-agent-summary.js` is a Bun preload that stops Claude Code from sending each background agent's full transcript to the model every 30 seconds to refresh its 3–5 word status line. All installers copy it to `$HOME/.claude/no-agent-summary.js` and set `BUN_OPTIONS` to preload it: Windows as a User environment variable, Linux in `.bashrc`, and macOS in `.zprofile`. Restart Claude Code, including `claude daemon stop --any`, after the variable changes.

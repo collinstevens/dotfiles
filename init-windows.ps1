@@ -461,6 +461,8 @@ $links = @(
     @{ Source = ".claude\settings-windows.json"; Target = "$HOME\.claude\settings.json" },
     @{ Source = ".claude\statusline-command.ps1"; Target = "$HOME\.claude\statusline-command.ps1" },
     @{ Source = ".claude\no-agent-summary.js"; Target = "$HOME\.claude\no-agent-summary.js" },
+    @{ Source = ".claude\check-shell-command.js"; Target = "$HOME\.claude\check-shell-command.js" },
+    @{ Source = ".claude\reap-orphaned-shells.js"; Target = "$HOME\.claude\reap-orphaned-shells.js" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.claude\CLAUDE.md" },
     @{ Source = "shared\skills\narrative-rewrite\SKILL.md"; Target = "$HOME\.claude\skills\narrative-rewrite\SKILL.md" },
     @{ Source = "shared\skills\git-cleanup\SKILL.md"; Target = "$HOME\.claude\skills\git-cleanup\SKILL.md" },

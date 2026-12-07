@@ -254,6 +254,7 @@ links=(
     ".claude/settings-unix.json:$HOME/.claude/settings.json"
     ".claude/statusline-command.sh:$HOME/.claude/statusline-command.sh"
     ".claude/no-agent-summary.js:$HOME/.claude/no-agent-summary.js"
+    ".claude/check-shell-command.js:$HOME/.claude/check-shell-command.js"
     "shared/AGENTS.md:$HOME/.claude/CLAUDE.md"
     "shared/skills/narrative-rewrite/SKILL.md:$HOME/.claude/skills/narrative-rewrite/SKILL.md"
     "shared/skills/git-cleanup/SKILL.md:$HOME/.claude/skills/git-cleanup/SKILL.md"
