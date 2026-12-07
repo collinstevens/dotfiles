@@ -55,6 +55,14 @@ The repo root `AGENTS.md` provides project guidance and is **not** installed. Ma
 ### Shared skills
 Each directory in `shared/skills/` is one skill, with a `SKILL.md`, an `agents/openai.yaml` for Codex, and any `references/` or `scripts/` it needs. All installers replace `$HOME/.claude/skills/<skill>` and `$HOME/.codex/skills/<skill>` with a copy of the whole directory, so adding a skill does not require changing the installers. Skills that exist only in the home directories are left alone, and removing a skill from the repository does not remove installed copies.
 
+Every skill except `git-cleanup` and `narrative-rewrite` comes from the MIT-licensed [pstack plugin](https://github.com/cursor/plugins/tree/main/pstack) at commit `8bfaf67`. `shared/skills/LICENSE-pstack` holds its license. The `principle-*` skills are unmodified. The others are edited only where upstream depended on Cursor or on pstack's `poteto-mode` skill, which is not adopted:
+
+- Cursor model slugs, `~/.cursor/rules/pstack-models.mdc`, and `subagent_type` values became harness-neutral wording in `how`, `figure-it-out`, and `recall`.
+- `.cursor/` skill and transcript paths became Claude Code and Codex paths in `no-prose`, `recall`, and `reflect`.
+- pstack's `arena`, `interrogate`, and `show-me-your-work` skills are not adopted, so `architect`, `blast-radius`, `figure-it-out`, and `no-prose` no longer point at them.
+- `no-comments` reads its reviewer brief from `references/comment-sicko.md`, a copy of pstack's `comment-sicko` agent. `no-prose` reads `references/eval.md`, a copy of the `poteto-mode` eval playbook.
+- `statechart` omits upstream's `scripts/test` directory.
+
 ### Global mise tools
 Each platform installer lists the global tools in `miseTools` or `mise_tools`, runs `mise use --global` with `@latest` for each, and sets `auto_update = false` on each entry with `mise config set --global`. Keep the three lists identical, and keep the global tools list in `shared/AGENTS.md` in sync with them. Automatic updates are disabled because the update check blocks the first shell of the day. The installers also unset `self_update.auto` for the same reason. Run `mise upgrade --global` to update the tools, and run `mise self-update` to update mise itself. Mise holds new releases for its default 24-hour `minimum_release_age`. Tools outside the list are left alone.
 
