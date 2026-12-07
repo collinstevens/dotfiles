@@ -315,6 +315,7 @@ $miseTools = @(
     "aqua:temporalio/cli",
     "aspire",
     "aube",
+    "azure-cli",
     "bun",
     "dotnet",
     "git-lfs",
@@ -345,6 +346,86 @@ foreach ($miseTool in $miseTools) {
 & mise.exe settings unset self_update.auto
 if ($LASTEXITCODE -ne 0) {
     throw "Unable to disable mise self-update"
+}
+
+& winget.exe list --id Microsoft.AzureCLI --exact --accept-source-agreements *> $null
+if ($LASTEXITCODE -eq 0) {
+    & winget.exe uninstall --id Microsoft.AzureCLI --exact --silent --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to uninstall the Azure CLI MSI"
+    }
+    $azureCliMsiDirectory = Join-Path $env:ProgramFiles "Microsoft SDKs\Azure\CLI2"
+    if (Test-Path $azureCliMsiDirectory) {
+        Remove-Item $azureCliMsiDirectory -Recurse -Force
+    }
+    Update-ProcessPath
+    $env:Path = (Join-Path $miseDataDirectory "dotnet-root") + ";" + $env:Path
+    Write-Host "Uninstalled the Azure CLI MSI in favor of the mise azure-cli tool"
+}
+
+$azureCliExtensions = @(
+    "account",
+    "alertsmanagement",
+    "amg",
+    "application-insights",
+    "automation",
+    "azure-devops",
+    "azure-firewall",
+    "bastion",
+    "connectedmachine",
+    "containerapp",
+    "costmanagement",
+    "datafactory",
+    "dataprotection",
+    "dns-resolver",
+    "durabletask",
+    "interactive",
+    "ip-group",
+    "log-analytics",
+    "log-analytics-solution",
+    "logic",
+    "monitor-control-service",
+    "portal",
+    "quota",
+    "rdbms-connect",
+    "redisenterprise",
+    "resource-graph",
+    "scheduled-query",
+    "serviceconnector-passwordless",
+    "ssh",
+    "storage-preview",
+    "support",
+    "virtual-network-manager",
+    "virtual-wan",
+    "vm-repair"
+)
+
+& mise.exe exec azure-cli@latest -- az config set extension.use_dynamic_install=no --only-show-errors
+if ($LASTEXITCODE -ne 0) {
+    throw "Unable to disable Azure CLI dynamic extension installs"
+}
+
+foreach ($azureCliExtension in $azureCliExtensions) {
+    & mise.exe exec azure-cli@latest -- az extension add --name $azureCliExtension --upgrade --allow-preview true --yes --only-show-errors
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to install or update Azure CLI extension $azureCliExtension"
+    }
+}
+
+$currentUserSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+foreach ($azureConfigDirectory in @((Join-Path $HOME ".azure"))) {
+    if (-not (Test-Path $azureConfigDirectory)) {
+        continue
+    }
+    & icacls.exe $azureConfigDirectory /setowner "*$currentUserSid" /T /C /Q
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to take ownership of $azureConfigDirectory"
+    }
+    & icacls.exe $azureConfigDirectory /reset /T /C /Q
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to reset permissions on $azureConfigDirectory"
+    }
+    Write-Host "Repaired ownership and permissions: $azureConfigDirectory"
 }
 
 & mise.exe exec dotnet@latest -- dotnet tool install --global dotnet-counters --allow-roll-forward

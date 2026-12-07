@@ -113,6 +113,66 @@ SCRIPT_DIR="$(cd "$(dirname "$script_source")" && pwd)"
 
 install_system_package gh
 
+if ! command -v az >/dev/null 2>&1; then
+    if command -v apt-get >/dev/null 2>&1; then
+        curl -fsSL https://aka.ms/InstallAzureCLIDeb | run_as_root bash
+    elif command -v pacman >/dev/null 2>&1; then
+        run_as_root pacman -S --needed --noconfirm azure-cli
+    else
+        echo "Warning: no automated Azure CLI install for this distribution; see https://learn.microsoft.com/cli/azure/install-azure-cli-linux" >&2
+    fi
+fi
+
+azure_cli_extensions=(
+    account
+    alertsmanagement
+    amg
+    application-insights
+    automation
+    azure-devops
+    azure-firewall
+    bastion
+    connectedmachine
+    containerapp
+    costmanagement
+    datafactory
+    dataprotection
+    dns-resolver
+    durabletask
+    interactive
+    ip-group
+    log-analytics
+    log-analytics-solution
+    logic
+    monitor-control-service
+    portal
+    quota
+    rdbms-connect
+    redisenterprise
+    resource-graph
+    scheduled-query
+    serviceconnector-passwordless
+    ssh
+    storage-preview
+    support
+    virtual-network-manager
+    virtual-wan
+    vm-repair
+)
+
+if command -v az >/dev/null 2>&1; then
+    if ! az config set extension.use_dynamic_install=no --only-show-errors; then
+        echo "Error: unable to disable Azure CLI dynamic extension installs" >&2
+        exit 1
+    fi
+    for azure_cli_extension in "${azure_cli_extensions[@]}"; do
+        if ! az extension add --name "$azure_cli_extension" --upgrade --allow-preview true --yes --only-show-errors; then
+            echo "Error: unable to install or update Azure CLI extension $azure_cli_extension" >&2
+            exit 1
+        fi
+    done
+fi
+
 if ! gh stack --help >/dev/null 2>&1; then
     if ! gh extension install github/gh-stack; then
         echo "Error: unable to install the gh stack extension" >&2
