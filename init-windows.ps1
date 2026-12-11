@@ -617,6 +617,15 @@ foreach ($link in $links) {
     Write-Host "Copied: $sourceFile -> $target"
 }
 
+$oriConfigDirectory = Join-Path $HOME ".ori"
+if (Test-Path $oriConfigDirectory) {
+    & icacls.exe $oriConfigDirectory /setowner "*$currentUserSid" /T /C /Q
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to take ownership of $oriConfigDirectory"
+    }
+    Write-Host "Repaired ownership: $oriConfigDirectory"
+}
+
 foreach ($skill in Get-ChildItem -Path (Join-Path $PSScriptRoot "shared\skills") -Directory) {
     foreach ($skillsRoot in "$HOME\.claude\skills", "$HOME\.codex\skills") {
         $target = Join-Path $skillsRoot $skill.Name

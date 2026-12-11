@@ -73,6 +73,8 @@ Each platform installer lists the Azure CLI extensions in `azureCliExtensions` o
 
 On Windows, Azure CLI's bundled Python creates each extension's directories with an ACL that grants access only to SYSTEM, Administrators, and the directory's owner. An extension installed from an elevated process, such as Claude's Bash tool, is owned by `BUILTIN\Administrators`, so medium-integrity shells fail to load it with `Permission denied`. After installing the extensions, `init-windows.ps1` gives the current user ownership of `$HOME/.azure` and resets every ACL under it to the inherited one.
 
+Ori refuses to open its credential store under `$HOME/.ori/auth` when a file in it has a different owner than the current user, and fails with `OwnerMismatch`. Files that an elevated process creates there, such as this installer or Ori run from Claude's Bash tool, are owned by `BUILTIN\Administrators`. After copying the dotfiles, `init-windows.ps1` gives the current user ownership of everything under `$HOME/.ori`. It leaves the ACLs alone because Ori sets private ones on the store.
+
 ### .NET installation
 The .NET SDK is one of the global mise tools, and each platform installer installs the diagnostic tools inline through `mise exec dotnet@latest`. The SDK includes the .NET and ASP.NET Core runtimes. Rerunning an installer also updates the diagnostic tools to their newest releases.
 
