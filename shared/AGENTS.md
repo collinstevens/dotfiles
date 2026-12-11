@@ -104,6 +104,12 @@
 - When a command times out and keeps running in the background, decide right then whether its result still matters. If it doesn't, stop it before doing anything else. Never finish a task while a background command that nothing waits for is still running.
 - Bound the output of any command that can loop or stream. Wrap it in `timeout`, or pipe it through `head -c` or `tail`.
 
+# SQL Server and IPv6 Loopback on Windows
+
+- Never point a SQL Server client at a bare IPv6 literal on Windows, such as `sqlcmd -S ::1` or `Server=::1`. Without a protocol prefix and port, the client can fall back to Named Pipes and open `\\::1\pipe\sql\query`. A UNC host can't contain a colon, and the SMB session setup for that malformed path crashes LSASS. Windows then force-restarts the machine within 60 seconds, and the user loses all unsaved work.
+- Force TCP with an explicit port instead: `sqlcmd -S tcp:[::1],1433` or `Server=tcp:[::1],1433`. `localhost` and `127.0.0.1` are also safe.
+- Never build or open a UNC path whose host is an IPv6 literal, for SQL or anything else. If one is unavoidable, use the transcribed form from [MS-DTYP 2.2.57](https://learn.microsoft.com/openspecs/windows_protocols/ms-dtyp/62e862f4-2a51-452e-8eeb-dc4ff5ee33cc), such as `\\--1.ipv6-literal.net\...`.
+
 # .NET Guidance
 
 - The [.NET diagnostic tools](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/tools-overview), such as `dotnet-counters`, `dotnet-trace`, `dotnet-dump`, `dotnet-gcdump`, and `dotnet-stack`, are installed globally. Use them to investigate application behavior.
