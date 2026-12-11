@@ -63,6 +63,36 @@ if ($null -ne $weeklyUsed) {
     $segments += ($red + ("weekly {0:N0}% left" -f (100 - [double]$weeklyUsed)) + $reset)
 }
 
+$spendLimit = Get-Prop $rateLimits 'spend_limit'
+$spendUsed = Get-Prop $spendLimit 'used_percentage'
+if ($null -ne $spendUsed) {
+    $spendPeriod = Get-Prop $spendLimit 'period'
+    if ([string]::IsNullOrEmpty($spendPeriod)) { $spendPeriod = 'spend' }
+    $segments += ($red + ("$spendPeriod {0:N0}% left" -f (100 - [double]$spendUsed)) + $reset)
+}
+else {
+    $usageCachePath = Join-Path ([IO.Path]::GetTempPath()) 'claude-statusline-usage.json'
+    $usageCache = Get-Item $usageCachePath
+    if ($null -eq $usageCache -or $usageCache.LastWriteTime -lt (Get-Date).AddMinutes(-5)) {
+        $credentials = Get-Content (Join-Path $HOME '.claude\.credentials.json') -Raw | ConvertFrom-Json
+        $accessToken = Get-Prop (Get-Prop $credentials 'claudeAiOauth') 'accessToken'
+        if ($accessToken) {
+            try {
+                $usageResponse = Invoke-RestMethod -Uri 'https://api.anthropic.com/api/oauth/usage' -TimeoutSec 3 -Headers @{
+                    Authorization = "Bearer $accessToken"
+                    'anthropic-beta' = 'oauth-2025-04-20'
+                }
+                $usageResponse | ConvertTo-Json -Depth 10 | Set-Content $usageCachePath
+            } catch {}
+        }
+    }
+    $extraUsage = Get-Prop (Get-Content $usageCachePath -Raw | ConvertFrom-Json) 'extra_usage'
+    $creditsUsed = Get-Prop $extraUsage 'utilization'
+    if ((Get-Prop $extraUsage 'is_enabled') -and $null -ne $creditsUsed) {
+        $segments += ($red + ("monthly {0:N0}% left" -f (100 - [double]$creditsUsed)) + $reset)
+    }
+}
+
 $pullRequest = Get-Prop $data 'pr'
 $pullRequestNumber = Get-Prop $pullRequest 'number'
 if ($pullRequestNumber) {
