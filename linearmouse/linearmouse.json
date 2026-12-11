@@ -28,6 +28,19 @@
       "pointer" : {
         "disableAcceleration" : true
       }
+    },
+    {
+      "if" : {
+        "device" : {
+          "category" : "mouse",
+          "productID" : "0xc3",
+          "productName" : "Razer DeathAdder V3 Pro",
+          "vendorID" : "0x1532"
+        }
+      },
+      "pointer" : {
+        "disableAcceleration" : true
+      }
     }
   ]
 }
