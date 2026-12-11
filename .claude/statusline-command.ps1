@@ -10,6 +10,27 @@ function Get-Prop($Object, $Name) {
     return $property.Value
 }
 
+function Get-GitBranch($Directory) {
+    $gitDirectory = $null
+    $current = Get-Item -LiteralPath $Directory -Force
+    while ($current -and -not $gitDirectory) {
+        $dotGit = Join-Path $current.FullName '.git'
+        if (Test-Path -LiteralPath $dotGit -PathType Container) {
+            $gitDirectory = $dotGit
+        }
+        elseif (Test-Path -LiteralPath $dotGit -PathType Leaf) {
+            $pointer = ((Get-Content -LiteralPath $dotGit -TotalCount 1) -replace '^gitdir:\s*', '').Trim()
+            if ([IO.Path]::IsPathRooted($pointer)) { $gitDirectory = $pointer }
+            else { $gitDirectory = Join-Path $current.FullName $pointer }
+        }
+        $current = $current.Parent
+    }
+    if (-not $gitDirectory) { return $null }
+    $head = Get-Content -LiteralPath (Join-Path $gitDirectory 'HEAD') -TotalCount 1
+    if ($head -match '^ref: refs/heads/(.+)$') { return $Matches[1].Trim() }
+    return $null
+}
+
 $escape = [char]27
 $reset = "$escape[0m"
 $dim = "$escape[2m"
@@ -105,7 +126,7 @@ if ($pullRequestNumber) {
 $workDirectory = Get-Prop $workspace 'current_dir'
 if ([string]::IsNullOrEmpty($workDirectory)) { $workDirectory = Get-Prop $data 'cwd' }
 if ($workDirectory) {
-    $branch = git -C $workDirectory branch --show-current 2>$null
+    $branch = Get-GitBranch $workDirectory
     if ($branch) { $segments += "$blue$branch$reset" }
 }
 
