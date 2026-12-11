@@ -567,7 +567,6 @@ $links = @(
     @{ Source = ".wslconfig"; Target = "$HOME\.wslconfig" },
     @{ Source = ".claude\settings-windows.json"; Target = "$HOME\.claude\settings.json" },
     @{ Source = ".claude\statusline-command.ps1"; Target = "$HOME\.claude\statusline-command.ps1" },
-    @{ Source = ".claude\no-agent-summary.js"; Target = "$HOME\.claude\no-agent-summary.js" },
     @{ Source = ".claude\check-shell-command.js"; Target = "$HOME\.claude\check-shell-command.js" },
     @{ Source = ".claude\reap-orphaned-shells.js"; Target = "$HOME\.claude\reap-orphaned-shells.js" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.claude\CLAUDE.md" },
@@ -632,8 +631,11 @@ foreach ($skill in Get-ChildItem -Path (Join-Path $PSScriptRoot "shared\skills")
     }
 }
 
-$noAgentSummaryPreload = (Join-Path $HOME ".claude\no-agent-summary.js").Replace('\', '/')
-[Environment]::SetEnvironmentVariable("BUN_OPTIONS", "--preload $noAgentSummaryPreload", "User")
+$retiredAgentSummaryPreload = Join-Path $HOME ".claude\no-agent-summary.js"
+if ([Environment]::GetEnvironmentVariable("BUN_OPTIONS", "User") -eq "--preload $($retiredAgentSummaryPreload.Replace('\', '/'))") {
+    [Environment]::SetEnvironmentVariable("BUN_OPTIONS", $null, "User")
+}
+Remove-Item -LiteralPath $retiredAgentSummaryPreload -Force -ErrorAction SilentlyContinue
 
 & mise.exe exec yq@latest -- (Get-Process -Id $PID).Path -NoProfile -File (Join-Path $PSScriptRoot ".codex\configure.ps1")
 if ($LASTEXITCODE -ne 0) {

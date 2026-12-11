@@ -95,10 +95,12 @@ Tools are installed with `dotnet tool install --global`; this also updates exist
 
 Each kill is appended to `$HOME/.claude/reaped-shells.log`. A background command that should outlive its session must not be started through a Claude tool shell.
 
-### Claude agent-summary preload
-`.claude/no-agent-summary.js` is a Bun preload that stops Claude Code from sending each background agent's full transcript to the model every 30 seconds to refresh its 3–5 word status line. All installers copy it to `$HOME/.claude/no-agent-summary.js` and set `BUN_OPTIONS` to preload it: Windows as a User environment variable, Linux in `.bashrc`, and macOS in `.zprofile`. Restart Claude Code, including `claude daemon stop --any`, after the variable changes.
+### Claude agent progress summaries
+`CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` in the `env` block of `.claude/settings-unix.json` and `.claude/settings-windows.json` stops Claude Code from sending each background agent's full transcript to the model every 30 seconds to refresh its 3–5 word status line. Restart Claude Code, including `claude daemon stop --any`, after the setting changes.
 
-The hook recognizes the summary timer by the `[AgentSummary] Timer fired` string in its callback source. If a Claude Code update renames or moves that string, summaries silently return. To check, run an interactive session with `--debug-file`, keep a background subagent busy for two minutes, and confirm the log has no `[AgentSummary] Timer fired` lines.
+To check, run a session with `--debug-file` and start a background subagent. The log has one `[AgentSummary] No progress summaries for <agent>: CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES is set` line and no `[AgentSummary] Timer fired` lines.
+
+Claude Code 2.1.339 ignores `--preload` in `BUN_OPTIONS`, so the Bun preload that used to suppress these summaries no longer loads. `init-windows.ps1` clears the User `BUN_OPTIONS` variable that earlier versions of the installer set.
 
 ### SSH public key naming
 Name public keys in `ssh-keys/` using `user-hostname-keytype.pub`.
