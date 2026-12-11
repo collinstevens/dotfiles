@@ -1,10 +1,10 @@
 ---
 name: git-cleanup
-description: Clean up a local git workspace after heavy agent use by updating the default branch, removing finished worktrees, and deleting merged, backup, and temporary branches.
+description: Clean up a local git workspace after heavy agent use by checking out and pulling the default branch, removing finished worktrees, and deleting merged, backup, and temporary branches.
 disable-model-invocation: true
 ---
 
-Clean up this repository's local workspace. Agents leave behind worktrees, backup branches, temporary branches, and branches whose work already landed in the default branch. Remove what is finished, keep anything that still holds unique work, and bring the default branch up to date.
+Clean up this repository's local workspace. Agents leave behind worktrees, backup branches, temporary branches, and branches whose work already landed in the default branch. Start by checking out and pulling the default branch, then remove what is finished and keep anything that still holds unique work.
 
 Treat any arguments as extra constraints. `dry-run` means report the plan and change nothing. Other arguments might name a base branch, a remote, or branches to keep.
 
@@ -12,13 +12,33 @@ Treat any arguments as extra constraints. `dry-run` means report the plan and ch
 
 - Never lose unique work without explicit approval. A branch or worktree is safe to remove only when every change it holds is already in the default branch, or when the user approves its removal after seeing what it holds.
 - Never discard uncommitted changes, untracked files, or stashes. Never run `git worktree remove --force`, `git reset --hard`, `git clean`, or `git stash drop` without the user's explicit approval for that specific target.
-- Never touch the default branch, the current branch, or the worktree this session runs in.
+- Never delete the default branch or the branch checked out in this session's worktree, and never remove the worktree this session runs in.
 - Never delete remote branches. This cleanup is local only. `git fetch --prune` removing stale remote-tracking refs is fine.
 - Run `gh` outside the sandbox on Windows. When the repo has an `upstream` remote, pass `--repo <owner>/<repo>` for the remote that the default branch tracks.
 
-## 1. Survey
+## 1. Check out and pull the default branch
 
-Gather the state before changing anything:
+Determine the default branch from `git symbolic-ref --short refs/remotes/origin/HEAD`, without the `origin/` prefix. If that ref is missing, run `git remote set-head origin --auto` and retry, or ask `gh repo view --json defaultBranchRef`.
+
+Record the branch or commit this session's worktree has checked out, then switch to the default branch and pull it, fast-forward only:
+
+```sh
+git status --porcelain --untracked-files=all
+git switch <default>
+git pull --ff-only
+```
+
+- If the status command prints anything, stop and ask. Never stash, commit, or discard changes to make the switch possible.
+- If `git switch` fails because the default branch is checked out in another worktree, stay on the current branch. When that other worktree is clean, pull there instead with `git -C <that-worktree> pull --ff-only`. Otherwise report it.
+- If the pull fails because the local default branch has diverged from its upstream, leave it alone and report it. A diverged default branch often means the remote was force-pushed. Show the local-only commits with `git log --oneline <default>@{upstream}..<default>` and ask before resetting it. If the user approves a reset, create a recovery ref such as `backup/<default>-<date>` first, then delete that ref once it has been confirmed redundant.
+
+In a `dry-run`, run only the status command and report what the switch and pull would do.
+
+The branch the session started on is now an ordinary local branch. Classify it in step 3 like any other.
+
+## 2. Survey
+
+Gather the state before changing anything else:
 
 ```sh
 git fetch --all --prune
@@ -27,21 +47,11 @@ git for-each-ref refs/heads --format='%(refname:short) %(objectname:short) %(ups
 git stash list
 ```
 
-Determine the default branch from `git symbolic-ref --short refs/remotes/origin/HEAD`. If that ref is missing, run `git remote set-head origin --auto` and retry, or ask `gh repo view --json defaultBranchRef`. Use the remote branch that the local default branch tracks, `<default>@{upstream}`, as the comparison target `<base>`. Fall back to the local default branch when it has no upstream.
-
-## 2. Update the default branch
-
-Fast-forward only:
-
-- If the default branch is checked out in a clean worktree, run `git -C <that-worktree> merge --ff-only <base>`.
-- If it is not checked out anywhere, run `git fetch <remote> <default>:<default>`.
-- If it is checked out in a dirty worktree, or the local branch has diverged from `<base>`, leave it alone and report it. A diverged default branch often means the remote was force-pushed. Show the local-only commits with `git log --oneline <base>..<default>` and ask before resetting it. If the user approves a reset, create a recovery ref such as `backup/<default>-<date>` first, then delete that ref once it has been confirmed redundant.
-
-Use `<base>` for every comparison below, so a stale local default branch never makes merged work look unmerged.
+Use the remote branch that the local default branch tracks, `<default>@{upstream}`, as the comparison target `<base>`. Fall back to the local default branch when it has no upstream. Use `<base>` for every comparison below, so a stale local default branch never makes merged work look unmerged.
 
 ## 3. Classify every local branch
 
-For each branch other than the default and current branch, decide whether its work has landed. Check in this order and stop at the first match:
+For each branch other than the default branch and the branch checked out in this session's worktree, decide whether its work has landed. Check in this order and stop at the first match:
 
 1. **Ancestor.** `git merge-base --is-ancestor <branch> <base>` succeeds. This covers merge commits and fast-forwards.
 2. **Content already present.** Merging the branch into `<base>` would change nothing. This covers squash merges, rebase merges, cherry-picks, and backup branches whose content was later merged in rewritten form:
@@ -100,7 +110,7 @@ Carry out the automatic removals and the approved decisions in this order:
 
 Finish with:
 
-- the default branch's old and new SHA
+- the branch the session started on, the branch it is on now, and the default branch's old and new SHA
 - every removed worktree path
 - every deleted branch with its tip SHA, plus how to restore it: `git branch <name> <sha>`
 - everything kept or skipped, and why
