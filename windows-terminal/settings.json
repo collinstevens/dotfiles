@@ -1,27 +1,28 @@
 {
     "$help": "https://aka.ms/terminal-documentation",
     "$schema": "https://aka.ms/terminal-profiles-schema",
+    "actions": [],
     "copyFormatting": "none",
     "copyOnSelect": false,
     "defaultProfile": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
     "firstWindowPreference": "persistedWindowLayout",
-    "keybindings": 
+    "keybindings":
     [
-        {
-            "id": "Terminal.MoveTabForward",
-            "keys": "ctrl+shift+right"
-        },
         {
             "id": "Terminal.MoveTabBackward",
             "keys": "ctrl+shift+left"
         },
         {
-            "id": "Terminal.SwapPaneUp",
-            "keys": "alt+shift+up"
+            "id": "Terminal.MoveTabForward",
+            "keys": "ctrl+shift+right"
         },
         {
             "id": "Terminal.OpenTabRenamer",
             "keys": "alt+shift+r"
+        },
+        {
+            "id": "Terminal.SwapPaneUp",
+            "keys": "alt+shift+up"
         },
         {
             "id": "Terminal.SwapPaneRight",
@@ -36,16 +37,16 @@
             "keys": "alt+shift+down"
         }
     ],
-    "newTabMenu": 
+    "newTabMenu":
     [
         {
             "type": "remainingProfiles"
         }
     ],
     "newTabPosition": "afterCurrentTab",
-    "profiles": 
+    "profiles":
     {
-        "defaults": 
+        "defaults":
         {
             "bellStyle": "none",
             "colorScheme": "Campbell",
@@ -56,7 +57,7 @@
             },
             "showMarksOnScrollbar": false
         },
-        "list": 
+        "list":
         [
             {
                 "guid": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
