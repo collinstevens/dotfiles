@@ -6,6 +6,8 @@ Personal cross-platform dotfiles for Windows (native + Windows Terminal), Linux 
 
 If `AGENTS.local.md` exists in the repo root, read it and follow it as machine-specific project guidance. It is excluded from Git through `.git/info/exclude` and is never committed.
 
+`.claude/skills/sync-from-work` is a project skill, not an installed one. It brings personal changes from a private work fork of this repository into `master`. Its work-specific rules stay in `AGENTS.local.md` and in a `decisions.md` next to the skill, both excluded from Git the same way.
+
 ## Git Workflow
 
 Commit and push changes directly to `master` for this dotfiles repository. Do not create a branch or pull request unless explicitly asked.
