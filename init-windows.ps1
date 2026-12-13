@@ -290,6 +290,53 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+$devDriveLetter = "D"
+$devDriveSizeMegabytes = 200 * 1024
+$devDriveImage = Join-Path $env:ProgramData "DevDrive\DevDrive.vhdx"
+if (Test-Path -LiteralPath $devDriveImage) {
+    if (-not (Get-DiskImage -ImagePath $devDriveImage).Attached) {
+        Mount-DiskImage -ImagePath $devDriveImage | Out-Null
+        Write-Host "Attached: $devDriveImage"
+    }
+} elseif (Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue) {
+    Write-Warning "Skipped the Dev Drive: ${devDriveLetter}: is already in use"
+} elseif (-not (Get-Command Format-Volume).Parameters.ContainsKey("DevDrive")) {
+    Write-Warning "Skipped the Dev Drive: this version of Windows does not support Dev Drive"
+} else {
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $devDriveImage) | Out-Null
+    $diskpartScript = Join-Path ([IO.Path]::GetTempPath()) "create-dev-drive.txt"
+    Set-Content -LiteralPath $diskpartScript -Value "create vdisk file=`"$devDriveImage`" maximum=$devDriveSizeMegabytes type=expandable"
+    & diskpart.exe /s $diskpartScript | Out-Null
+    $diskpartExitCode = $LASTEXITCODE
+    Remove-Item -LiteralPath $diskpartScript -Force
+    if ($diskpartExitCode -ne 0 -or -not (Test-Path -LiteralPath $devDriveImage)) {
+        Write-Error "Error: unable to create $devDriveImage"
+        exit 1
+    }
+
+    try {
+        Mount-DiskImage -ImagePath $devDriveImage | Out-Null
+        $devDriveDisk = Get-DiskImage -ImagePath $devDriveImage | Get-Disk
+        Initialize-Disk -Number $devDriveDisk.Number -PartitionStyle GPT
+        New-Partition -DiskNumber $devDriveDisk.Number -UseMaximumSize -DriveLetter $devDriveLetter | Out-Null
+        Format-Volume -DriveLetter $devDriveLetter -DevDrive -NewFileSystemLabel "Dev Drive" -Confirm:$false | Out-Null
+    } catch {
+        Dismount-DiskImage -ImagePath $devDriveImage -ErrorAction SilentlyContinue | Out-Null
+        Remove-Item -LiteralPath $devDriveImage -Force
+        throw
+    }
+    Write-Host "Created the Dev Drive ${devDriveLetter}: -> $devDriveImage"
+}
+
+if (Test-Path -LiteralPath $devDriveImage) {
+    $attachDevDrive = "Mount-DiskImage -ImagePath '$devDriveImage'"
+    Register-ScheduledTask -TaskName "Attach Dev Drive" -Force `
+        -Action (New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -NonInteractive -Command `"$attachDevDrive`"") `
+        -Trigger (New-ScheduledTaskTrigger -AtStartup) `
+        -Principal (New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest) `
+        -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) | Out-Null
+}
+
 if (-not (Get-Command mise.exe -CommandType Application -ErrorAction SilentlyContinue)) {
     Invoke-RestMethod https://mise.run/powershell | Invoke-Expression
     Update-ProcessPath
