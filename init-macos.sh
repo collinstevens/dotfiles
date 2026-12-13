@@ -265,6 +265,7 @@ links=(
     "shared/AGENTS.md:$HOME/.config/amp/AGENTS.md"
     ".config/opencode/opencode.jsonc:$HOME/.config/opencode/opencode.jsonc"
     ".ori/config.json:$HOME/.ori/config.json"
+    ".ori/agent/config.toml:$HOME/.ori/agent/config.toml"
 )
 
 for link in "${links[@]}"; do

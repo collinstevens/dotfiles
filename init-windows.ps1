@@ -578,6 +578,7 @@ $links = @(
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.config\amp\AGENTS.md" },
     @{ Source = ".config\opencode\opencode.jsonc"; Target = "$HOME\.config\opencode\opencode.jsonc" },
     @{ Source = ".ori\config.json"; Target = "$HOME\.ori\config.json" },
+    @{ Source = ".ori\agent\config.toml"; Target = "$HOME\.ori\agent\config.toml" },
     @{ Source = ".claude\keybindings.json"; Target = "$HOME\.claude\keybindings.json" },
     @{ Source = "powershell\profile.ps1"; Target = $PROFILE.AllUsersAllHosts },
     @{ Source = "powershell\performance.ps1"; Target = (Join-Path (Split-Path $PROFILE.AllUsersAllHosts -Parent) "performance.ps1") }
