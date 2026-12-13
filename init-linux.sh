@@ -338,9 +338,10 @@ links=(
     ".claude/keybindings.json:$HOME/.claude/keybindings.json"
 )
 
-system_files=(
-    "wsl.conf:/etc/wsl.conf"
-)
+system_files=()
+if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
+    system_files+=("wsl.conf:/etc/wsl.conf")
+fi
 
 for link in "${links[@]}"; do
     source_file="${SCRIPT_DIR}/${link%%:*}"
