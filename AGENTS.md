@@ -38,7 +38,7 @@ The scripts **copy** (not symlink) files listed in `links` to their targets, rem
 
 ### Platform split via per-OS includes
 `.gitconfig` is the shared base and is installed on every platform. It conditionally pulls in a platform-specific file using `includeIf`:
-- `gitdir/i:C:/` → `.gitconfig-windows` (points SSH/signing at the Windows OpenSSH binaries and configures GitHub credentials)
+- `gitdir/i:C:/` and `gitdir/i:D:/`, the Dev Drive → `.gitconfig-windows` (points SSH/signing at the Windows OpenSSH binaries and configures GitHub credentials)
 - `gitdir:/Users/` → `.gitconfig-macos` (uses `gh` for GitHub credentials)
 
 The shared config sets `core.safecrlf=warn` to warn about irreversible line-ending conversions. It does not set `core.autocrlf` or `core.eol`, so those settings can come from other Git configuration scopes or Git defaults. When changing Git behavior, decide whether it is shared (`.gitconfig`) or platform-specific. Windows and macOS installers copy their platform variants; Linux only needs the shared file.
@@ -89,7 +89,9 @@ Tools are installed with `dotnet tool install --global`; this also updates exist
 ### Dev Drive
 `init-windows.ps1` creates a 200 GB expanding VHDX at `$env:ProgramData\DevDrive\DevDrive.vhdx`, formats it as a ReFS Dev Drive, and assigns it `D:`. The file takes only the space that the drive uses. It never shrinks on its own after deletes. The installer skips creation with a warning when `D:` is already in use or when Windows does not support Dev Drive.
 
-Windows does not reattach a VHDX after a restart, so the installer registers the `Attach Dev Drive` scheduled task, which mounts the file as SYSTEM at startup. A rerun attaches the existing file if it is detached and never recreates or reformats it. Nothing is moved onto the drive; repositories and package caches stay where they are.
+Windows does not reattach a VHDX after a restart, so the installer registers the `Attach Dev Drive` scheduled task, which mounts the file as SYSTEM at startup. A rerun attaches the existing file if it is detached and never recreates or reformats it.
+
+When the Dev Drive is attached, the installer points the package caches at `D:\packages` through User environment variables: `NUGET_PACKAGES`, `npm_config_cache`, `pnpm_config_store_dir`, `AUBE_STORE_DIR`, `AUBE_CACHE_DIR`, `BUN_INSTALL_CACHE_DIR`, and `PIP_CACHE_DIR`. It does not move the existing caches or any repositories. Cargo and mise stay on `C:` because `CARGO_HOME` and the mise data directory also hold installed tools.
 
 ### Claude shell-command hook
 `.claude/check-shell-command.js` is a `PostToolUse` and `PostToolUseFailure` hook for the Bash and PowerShell tools, registered in both Claude settings files and run with the global mise `node`. It never blocks a command. It adds advice for the model in three cases:

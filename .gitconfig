@@ -46,5 +46,8 @@
 [includeIf "gitdir/i:C:/"]
     path = ~/.gitconfig-windows
 
+[includeIf "gitdir/i:D:/"]
+    path = ~/.gitconfig-windows
+
 [includeIf "gitdir:/Users/"]
     path = ~/.gitconfig-macos

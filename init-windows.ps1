@@ -337,6 +337,24 @@ if (Test-Path -LiteralPath $devDriveImage) {
         -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) | Out-Null
 }
 
+if ((Test-Path -LiteralPath $devDriveImage) -and (Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue)) {
+    $packageCaches = [ordered]@{
+        NUGET_PACKAGES        = "nuget"
+        npm_config_cache      = "npm"
+        pnpm_config_store_dir = "pnpm"
+        AUBE_STORE_DIR        = "aube\store"
+        AUBE_CACHE_DIR        = "aube\cache"
+        BUN_INSTALL_CACHE_DIR = "bun"
+        PIP_CACHE_DIR         = "pip"
+    }
+    foreach ($packageCache in $packageCaches.GetEnumerator()) {
+        $packageCacheDirectory = Join-Path "${devDriveLetter}:\packages" $packageCache.Value
+        New-Item -ItemType Directory -Force -Path $packageCacheDirectory | Out-Null
+        [Environment]::SetEnvironmentVariable($packageCache.Key, $packageCacheDirectory, "User")
+        Set-Item -LiteralPath "Env:$($packageCache.Key)" -Value $packageCacheDirectory
+    }
+}
+
 if (-not (Get-Command mise.exe -CommandType Application -ErrorAction SilentlyContinue)) {
     Invoke-RestMethod https://mise.run/powershell | Invoke-Expression
     Update-ProcessPath
