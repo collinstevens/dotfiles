@@ -618,6 +618,11 @@ foreach ($link in $links) {
     Write-Host "Copied: $sourceFile -> $target"
 }
 
+& mise.exe exec node@latest -- node (Join-Path $PSScriptRoot ".ori\configure-mcp.mjs")
+if ($LASTEXITCODE -ne 0) {
+    throw "Failed to configure Ori Code"
+}
+
 $oriConfigDirectory = Join-Path $HOME ".ori"
 if (Test-Path $oriConfigDirectory) {
     & icacls.exe $oriConfigDirectory /setowner "*$currentUserSid" /T /C /Q

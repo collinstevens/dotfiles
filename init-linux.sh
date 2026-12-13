@@ -395,6 +395,7 @@ for link in "${system_files[@]}"; do
 done
 
 mise exec yq@latest -- bash "$SCRIPT_DIR/.codex/configure.sh"
+mise exec node@latest -- node "$SCRIPT_DIR/.ori/configure-mcp.mjs"
 bash "$SCRIPT_DIR/.claude/configure-mcp.sh"
 bash "$SCRIPT_DIR/ssh-keys/authorize.sh"
 
