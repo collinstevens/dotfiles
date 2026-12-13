@@ -93,8 +93,7 @@
   - Languages and runtimes: `bun`, `dotnet` (the .NET SDK), `java`, `node`, and `python`.
   - Package managers: `aube`, `npm`, and `pnpm`.
   - Temporal: `temporal` (from `aqua:temporalio/cli`) and its `temporal cloud` extension (from `github:temporalio/cloud-cli`).
-  - Other CLIs: `aspire`, `git-lfs`, `jq`, `rg`, `wrangler` (from `npm:wrangler`), and `yq`.
-  - On Windows only: `az` (from `azure-cli`). macOS and Linux install the Azure CLI with their package managers.
+  - Other CLIs: `aspire`, `az` (from `azure-cli`), `git-lfs`, `jq`, `rg`, `uv`, `wrangler` (from `npm:wrangler`), and `yq`.
 - On Windows, `jq` writes CRLF line endings, even in Git Bash. When its output feeds another command through `$(...)`, `mapfile`, `read`, `xargs`, or a comparison, pass `-b` (`--binary`, Windows only) or pipe it through `tr -d '\r'`. Otherwise every value keeps a trailing `\r`. jq reports no error, and the next tool fails later with a misleading message, such as an Azure managed identity whose client ID no longer matches.
 
 # Interpreters and Runaway Output

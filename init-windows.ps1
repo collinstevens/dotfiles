@@ -328,6 +328,7 @@ $miseTools = @(
     "pnpm",
     "python",
     "rg",
+    "uv",
     "yq"
 )
 

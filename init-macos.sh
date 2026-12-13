@@ -62,58 +62,6 @@ if ! command -v gh >/dev/null 2>&1; then
     brew install gh
 fi
 
-if ! command -v az >/dev/null 2>&1; then
-    brew install azure-cli
-fi
-
-azure_cli_extensions=(
-    account
-    alertsmanagement
-    amg
-    application-insights
-    automation
-    azure-devops
-    azure-firewall
-    bastion
-    connectedmachine
-    containerapp
-    costmanagement
-    datafactory
-    dataprotection
-    dns-resolver
-    durabletask
-    interactive
-    ip-group
-    log-analytics
-    log-analytics-solution
-    logic
-    monitor-control-service
-    portal
-    quota
-    rdbms-connect
-    redisenterprise
-    resource-graph
-    scheduled-query
-    serviceconnector-passwordless
-    ssh
-    storage-preview
-    support
-    virtual-network-manager
-    virtual-wan
-    vm-repair
-)
-
-if ! az config set extension.use_dynamic_install=no --only-show-errors; then
-    echo "Error: unable to disable Azure CLI dynamic extension installs" >&2
-    exit 1
-fi
-for azure_cli_extension in "${azure_cli_extensions[@]}"; do
-    if ! az extension add --name "$azure_cli_extension" --upgrade --allow-preview true --yes --only-show-errors; then
-        echo "Error: unable to install or update Azure CLI extension $azure_cli_extension" >&2
-        exit 1
-    fi
-done
-
 if ! gh stack --help >/dev/null 2>&1; then
     if ! gh extension install github/gh-stack; then
         echo "Error: unable to install the gh stack extension" >&2
@@ -186,6 +134,7 @@ mise_tools=(
     aqua:temporalio/cli
     aspire
     aube
+    azure-cli
     bun
     dotnet
     git-lfs
@@ -198,6 +147,7 @@ mise_tools=(
     pnpm
     python
     rg
+    uv
     yq
 )
 
@@ -206,6 +156,59 @@ for mise_tool in "${mise_tools[@]}"; do
     mise config set --global "tools.$mise_tool.auto_update" false
 done
 mise settings unset self_update.auto
+
+if brew list --formula azure-cli >/dev/null 2>&1; then
+    brew uninstall azure-cli
+    echo "Uninstalled the Azure CLI Homebrew formula in favor of the mise azure-cli tool"
+fi
+
+azure_cli_extensions=(
+    account
+    alertsmanagement
+    amg
+    application-insights
+    automation
+    azure-devops
+    azure-firewall
+    bastion
+    connectedmachine
+    containerapp
+    costmanagement
+    datafactory
+    dataprotection
+    dns-resolver
+    durabletask
+    interactive
+    ip-group
+    log-analytics
+    log-analytics-solution
+    logic
+    monitor-control-service
+    portal
+    quota
+    rdbms-connect
+    redisenterprise
+    resource-graph
+    scheduled-query
+    serviceconnector-passwordless
+    ssh
+    storage-preview
+    support
+    virtual-network-manager
+    virtual-wan
+    vm-repair
+)
+
+if ! mise exec azure-cli@latest -- az config set extension.use_dynamic_install=no --only-show-errors; then
+    echo "Error: unable to disable Azure CLI dynamic extension installs" >&2
+    exit 1
+fi
+for azure_cli_extension in "${azure_cli_extensions[@]}"; do
+    if ! mise exec azure-cli@latest -- az extension add --name "$azure_cli_extension" --upgrade --allow-preview true --yes --only-show-errors; then
+        echo "Error: unable to install or update Azure CLI extension $azure_cli_extension" >&2
+        exit 1
+    fi
+done
 
 mise exec dotnet@latest -- dotnet tool install --global dotnet-counters --allow-roll-forward
 mise exec dotnet@latest -- dotnet tool install --global dotnet-coverage --allow-roll-forward
