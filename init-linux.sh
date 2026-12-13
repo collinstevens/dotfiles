@@ -341,6 +341,9 @@ links=(
 system_files=()
 if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
     system_files+=("wsl.conf:/etc/wsl.conf")
+elif cmp -s "$SCRIPT_DIR/wsl.conf" /etc/wsl.conf; then
+    sudo rm -f /etc/wsl.conf
+    echo "Removed /etc/wsl.conf outside WSL"
 fi
 
 for link in "${links[@]}"; do
