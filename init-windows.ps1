@@ -85,7 +85,14 @@ if (-not $PSScriptRoot) {
     & {
         $ErrorActionPreference = "Stop"
         $repository = if ($env:DOTFILES_REPOSITORY) { $env:DOTFILES_REPOSITORY } else { "https://github.com/collinstevens/dotfiles.git" }
-        $directory = if ($env:DOTFILES_DIR) { $env:DOTFILES_DIR } else { Join-Path $HOME "projects\collinstevens\dotfiles" }
+        $devDriveDirectory = "D:\projects\collinstevens\dotfiles"
+        $directory = if ($env:DOTFILES_DIR) {
+            $env:DOTFILES_DIR
+        } elseif (Test-Path -LiteralPath (Join-Path $devDriveDirectory ".git")) {
+            $devDriveDirectory
+        } else {
+            Join-Path $HOME "projects\collinstevens\dotfiles"
+        }
 
         if (Test-Path -LiteralPath (Join-Path $directory ".git")) {
             & git.exe -C $directory pull --ff-only
