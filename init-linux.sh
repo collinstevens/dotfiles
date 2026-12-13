@@ -1,20 +1,17 @@
 #!/bin/bash
 set -euo pipefail
 
+if [ "$EUID" -eq 0 ]; then
+    echo "Error: run this installer as your own user, not as root or with sudo; it calls sudo itself where it needs root" >&2
+    exit 1
+fi
+
 script_source="${BASH_SOURCE[0]:-}"
 dotfiles_repository="${DOTFILES_REPOSITORY:-https://github.com/collinstevens/dotfiles.git}"
 dotfiles_dir="${DOTFILES_DIR:-$HOME/projects/collinstevens/dotfiles}"
 
 mkdir -p "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
-
-run_as_root() {
-    if [ "$EUID" -eq 0 ]; then
-        "$@"
-    else
-        sudo "$@"
-    fi
-}
 
 install_system_package() {
     local command_name="$1"
@@ -29,8 +26,8 @@ install_system_package() {
             package_name="openssh-client"
         fi
         if [ "$command_name" = "gh" ]; then
-            run_as_root apt-get update
-            run_as_root apt-get install -y ca-certificates curl
+            sudo apt-get update
+            sudo apt-get install -y ca-certificates curl
             local keyring_download
             keyring_download="$(mktemp)"
             if ! curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o "$keyring_download"; then
@@ -38,38 +35,38 @@ install_system_package() {
                 echo "Error: unable to download the GitHub CLI package signing key" >&2
                 exit 1
             fi
-            run_as_root install -d -m 0755 /etc/apt/keyrings /etc/apt/sources.list.d
-            run_as_root install -m 0644 "$keyring_download" /etc/apt/keyrings/githubcli-archive-keyring.gpg
+            sudo install -d -m 0755 /etc/apt/keyrings /etc/apt/sources.list.d
+            sudo install -m 0644 "$keyring_download" /etc/apt/keyrings/githubcli-archive-keyring.gpg
             rm -f "$keyring_download"
             printf 'deb [arch=%s signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\n' "$(dpkg --print-architecture)" |
-                run_as_root tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+                sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
         fi
-        run_as_root apt-get update
-        run_as_root apt-get install -y "$package_name"
+        sudo apt-get update
+        sudo apt-get install -y "$package_name"
     elif command -v dnf >/dev/null 2>&1; then
         if [ "$command_name" = "ssh-keygen" ]; then
             package_name="openssh-clients"
         fi
-        run_as_root dnf install -y "$package_name"
+        sudo dnf install -y "$package_name"
     elif command -v pacman >/dev/null 2>&1; then
         if [ "$command_name" = "gh" ]; then
             package_name="github-cli"
         elif [ "$command_name" = "ssh-keygen" ]; then
             package_name="openssh"
         fi
-        run_as_root pacman -S --needed --noconfirm "$package_name"
+        sudo pacman -S --needed --noconfirm "$package_name"
     elif command -v zypper >/dev/null 2>&1; then
         if [ "$command_name" = "ssh-keygen" ]; then
             package_name="openssh-clients"
         fi
-        run_as_root zypper --non-interactive install "$package_name"
+        sudo zypper --non-interactive install "$package_name"
     elif command -v apk >/dev/null 2>&1; then
         if [ "$command_name" = "gh" ]; then
             package_name="github-cli"
         elif [ "$command_name" = "ssh-keygen" ]; then
             package_name="openssh-keygen"
         fi
-        run_as_root apk add "$package_name"
+        sudo apk add "$package_name"
     else
         echo "Error: no supported package manager found; install $command_name and rerun this script" >&2
         exit 1
@@ -207,10 +204,10 @@ done
 mise settings unset self_update.auto
 
 if command -v dpkg >/dev/null 2>&1 && dpkg -s azure-cli >/dev/null 2>&1; then
-    run_as_root apt-get remove -y azure-cli
+    sudo apt-get remove -y azure-cli
     echo "Uninstalled the Azure CLI apt package in favor of the mise azure-cli tool"
 elif command -v pacman >/dev/null 2>&1 && pacman -Q azure-cli >/dev/null 2>&1; then
-    run_as_root pacman -R --noconfirm azure-cli
+    sudo pacman -R --noconfirm azure-cli
     echo "Uninstalled the Azure CLI pacman package in favor of the mise azure-cli tool"
 fi
 

@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
+if [ "$EUID" -eq 0 ]; then
+    echo "Error: run this installer as your own user, not as root or with sudo; it calls sudo itself where it needs root" >&2
+    exit 1
+fi
+
 script_source="${BASH_SOURCE[0]:-}"
 dotfiles_repository="${DOTFILES_REPOSITORY:-https://github.com/collinstevens/dotfiles.git}"
 dotfiles_dir="${DOTFILES_DIR:-$HOME/projects/collinstevens/dotfiles}"
