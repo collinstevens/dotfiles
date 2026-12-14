@@ -376,6 +376,9 @@ if (Test-DevDrive $devDriveLetter) {
         [Environment]::SetEnvironmentVariable($packageCache.Key, $packageCacheDirectory, "User")
         Set-Item -LiteralPath "Env:$($packageCache.Key)" -Value $packageCacheDirectory
     }
+} elseif (Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue) {
+    $devDriveStatus = (fsutil devdrv query "${devDriveLetter}:" 2>&1 | Out-String).Trim()
+    Write-Warning "Skipped the package caches: ${devDriveLetter}: is not a Dev Drive. fsutil devdrv query reported: $devDriveStatus"
 }
 
 if (-not (Get-Command mise.exe -CommandType Application -ErrorAction SilentlyContinue)) {
