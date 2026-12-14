@@ -659,7 +659,6 @@ $links = @(
     @{ Source = ".wslconfig"; Target = "$HOME\.wslconfig" },
     @{ Source = ".claude\settings-windows.json"; Target = "$HOME\.claude\settings.json" },
     @{ Source = ".claude\statusline-command.ps1"; Target = "$HOME\.claude\statusline-command.ps1" },
-    @{ Source = ".claude\check-shell-command.js"; Target = "$HOME\.claude\check-shell-command.js" },
     @{ Source = ".claude\reap-orphaned-shells.js"; Target = "$HOME\.claude\reap-orphaned-shells.js" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.claude\CLAUDE.md" },
     @{ Source = "shared\AGENTS.md"; Target = "$HOME\.codex\AGENTS.md" },

@@ -26,30 +26,6 @@
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
   },
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ~/.claude/check-shell-command.js"
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ~/.claude/check-shell-command.js"
-          }
-        ]
-      }
-    ]
-  },
   "env": {
     "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES": "1",
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"

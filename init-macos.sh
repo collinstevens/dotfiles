@@ -263,7 +263,6 @@ links=(
     "shared/AGENTS.md:$HOME/.claude/CLAUDE.md"
     ".claude/settings-unix.json:$HOME/.claude/settings.json"
     ".claude/statusline-command.sh:$HOME/.claude/statusline-command.sh"
-    ".claude/check-shell-command.js:$HOME/.claude/check-shell-command.js"
     ".claude/keybindings.json:$HOME/.claude/keybindings.json"
     "shared/AGENTS.md:$HOME/.codex/AGENTS.md"
     ".codex/rules/default.rules:$HOME/.codex/rules/default.rules"
