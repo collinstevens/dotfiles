@@ -11,7 +11,6 @@
     "cc-plugin-you-should-know@builtin": true
   },
   "model": "opus",
-  "effortLevel": "medium",
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium"
@@ -19,7 +18,7 @@
   },
   "autoUpdatesChannel": "latest",
   "tui": "default",
-  "theme": "dark-ansi",
+  "theme": "dark",
   "switchModelsOnFlag": false,
   "disableClaudeAiConnectors": true,
   "skipDangerousModePermissionPrompt": true,
