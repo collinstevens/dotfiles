@@ -59,17 +59,6 @@
 - Never redirect stderr to `/dev/null` or `$null` on a command whose output you're about to interpret. If a command prints nothing, rerun it with stderr visible before concluding anything from the empty output.
 - Before telling me that a platform or tool can't do something, read the actual error message. Empty output is not evidence of a limitation.
 
-# GitHub API Rate Limits
-
-- Every `gh` call from every session, agent, and tool on this machine draws on one quota of 5,000 REST requests per hour. GraphQL has its own quota of 5,000 points per hour. `gh api rate_limit` costs nothing and shows both.
-- Never poll GitHub in a loop without an iteration cap. Write `for i in $(seq 1 30)`, not `while true`. Exit on every terminal state, including failure, cancellation, and a closed PR. An uncapped background loop can outlive its session and drain the quota for days.
-- Wait at least 60 seconds between polls. Pass `--interval 60` to `gh run watch` and `gh pr checks --watch`, whose defaults are 3 and 10 seconds.
-- Never call `gh run view` once per run inside a polling loop. One `gh run list --json databaseId,status,conclusion` covers many runs in one request. Call `gh run view` only for a run whose state changed.
-- To watch several PRs, send one GraphQL query that reads each PR's `statusCheckRollup` instead of one `gh pr view` or `gh pr checks` per PR.
-- Stop a background poll when its answer no longer matters.
-- `gh search code` allows 10 requests per minute. Pause between searches when looping over search terms.
-- After `API rate limit exceeded`, read the reset time from `gh api rate_limit` and wait for it. Never retry in a loop.
-
 # Git Worktrees
 
 - When creating a worktree, use the directory specified below for the current agent unless the user explicitly requests another location or has configured an override.

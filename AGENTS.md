@@ -100,7 +100,7 @@ When `D:` is a Dev Drive, the installer points the package caches at `D:\package
 - A `gh` command runs in a loop that has no iteration cap, such as `while true`.
 - A `gh` command polls more often than every 30 seconds, through a loop's `sleep` or through `gh run watch` or `gh pr checks --watch` with a short or default interval.
 
-`shared/AGENTS.md` states the same rules for Codex and Grok, which have no hook. If `node` is missing, the hook does nothing.
+If `node` is missing, the hook does nothing.
 
 ### Claude orphaned-shell reaper
 `.claude/reap-orphaned-shells.js` is a Windows-only `SessionStart` hook, registered in `.claude/settings-windows.json` and installed by `init-windows.ps1`. Background shells that the Bash and PowerShell tools start can survive their Claude session on Windows. Three such `gh` polling loops once used the whole GitHub REST quota for three days. The hook starts a detached copy of itself, so it does not delay the session, and kills the process tree of every orphaned tool shell:
