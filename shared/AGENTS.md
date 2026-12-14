@@ -88,7 +88,8 @@
 
 # mise
 
-- On Windows, use `mise.exe`, not `mise`.
+- On Windows, use `mise.exe` for scripts, automation, and tool execution. The `mise` PowerShell function can drop `--` after splatted arguments, leave `$?` true after a failed command, and launch an extra process to refresh the environment.
+- Use the `mise` PowerShell function for interactive commands that modify the current shell, such as `mise shell` and `mise deactivate`. After changing tool versions or configuration with `mise.exe`, run `reloadenv` if the current shell needs the changes.
 - These tools are installed globally through mise at their latest versions, so they are available in every directory. Project `mise.toml` files can pin other versions.
   - Languages and runtimes: `bun`, `dotnet` (the .NET SDK), `java`, `node`, and `python`.
   - Package managers: `aube`, `npm`, and `pnpm`.
