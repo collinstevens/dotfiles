@@ -54,7 +54,7 @@ The shared config sets `core.safecrlf=warn` to warn about irreversible line-endi
 
 The repo root `AGENTS.md` provides project guidance and is **not** installed. Maintain shared cross-project instructions in `shared/AGENTS.md`, and keep harness-specific instructions out of it. All platform installers copy the shared file to `$HOME/.codex/AGENTS.md`, `$HOME/.grok/AGENTS.md`, `$HOME/.config/amp/AGENTS.md`, and `$HOME/.claude/CLAUDE.md`. They rebuild `$HOME/.ori/AGENTS.md` from `shared/AGENTS.md` followed by `ori/AGENTS.md` on each run.
 
-The installers merge the Chrome DevTools servers from `.ori/agent/mcp.json` into `$HOME/.ori/agent/mcp.json` with `.ori/configure-mcp.mjs`, run with the global mise `node`. Other local servers stay in place.
+The installers merge the Chrome DevTools servers from `.ori/agent/mcp.json` into `$HOME/.ori/agent/mcp.json` with `.ori/configure-mcp.mjs`, run with the global mise `node`. Other local servers stay in place. The same script sets `transcript_style` to `compact` in `$HOME/.ori/agent/tui-settings.json` and keeps the file's other settings.
 
 ### Shared skills
 Each directory in `shared/skills/` is one skill, with a `SKILL.md`, an `agents/openai.yaml` for Codex, and any `references/` or `scripts/` it needs. All installers replace `$HOME/.claude/skills/<skill>` and `$HOME/.codex/skills/<skill>` with a copy of the whole directory, so adding a skill does not require changing the installers. Skills that exist only in the home directories are left alone, and removing a skill from the repository does not remove installed copies.
