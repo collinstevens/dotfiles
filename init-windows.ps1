@@ -305,6 +305,8 @@ if (Test-Path -LiteralPath $devDriveImage) {
         Mount-DiskImage -ImagePath $devDriveImage | Out-Null
         Write-Host "Attached: $devDriveImage"
     }
+} elseif ((Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue).FileSystem -eq "ReFS") {
+    Write-Host "Using the existing Dev Drive ${devDriveLetter}:"
 } elseif (Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue) {
     Write-Warning "Skipped the Dev Drive: ${devDriveLetter}: is already in use"
 } elseif (-not (Get-Command Format-Volume).Parameters.ContainsKey("DevDrive")) {
@@ -344,15 +346,21 @@ if (Test-Path -LiteralPath $devDriveImage) {
         -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) | Out-Null
 }
 
-if ((Test-Path -LiteralPath $devDriveImage) -and (Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue)) {
+if ((Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue).FileSystem -eq "ReFS") {
     $packageCaches = [ordered]@{
-        NUGET_PACKAGES        = "nuget"
-        npm_config_cache      = "npm"
-        pnpm_config_store_dir = "pnpm"
-        AUBE_STORE_DIR        = "aube\store"
-        AUBE_CACHE_DIR        = "aube\cache"
-        BUN_INSTALL_CACHE_DIR = "bun"
-        PIP_CACHE_DIR         = "pip"
+        NUGET_PACKAGES           = "nuget"
+        NUGET_HTTP_CACHE_PATH    = "nuget-http"
+        NUGET_PLUGINS_CACHE_PATH = "nuget-plugins"
+        npm_config_cache         = "npm"
+        pnpm_config_store_dir    = "pnpm"
+        AUBE_STORE_DIR           = "aube\store"
+        AUBE_CACHE_DIR           = "aube\cache"
+        BUN_INSTALL_CACHE_DIR    = "bun"
+        PIP_CACHE_DIR            = "pip"
+        UV_CACHE_DIR             = "uv"
+        GOMODCACHE               = "go-mod"
+        PLAYWRIGHT_BROWSERS_PATH = "playwright"
+        HF_HUB_CACHE             = "huggingface"
     }
     foreach ($packageCache in $packageCaches.GetEnumerator()) {
         $packageCacheDirectory = Join-Path "${devDriveLetter}:\packages" $packageCache.Value
