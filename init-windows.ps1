@@ -297,6 +297,14 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+function Test-DevDrive([string] $DriveLetter) {
+    if ((Get-Volume -DriveLetter $DriveLetter -ErrorAction SilentlyContinue).FileSystem -ne "ReFS") {
+        return $false
+    }
+    $devDriveStatus = fsutil devdrv query "${DriveLetter}:" 2>&1 | Out-String
+    $LASTEXITCODE -eq 0 -and $devDriveStatus -match "is a (trusted )?developer volume"
+}
+
 $devDriveLetter = "D"
 $devDriveSizeMegabytes = 200 * 1024
 $devDriveImage = Join-Path $env:ProgramData "DevDrive\DevDrive.vhdx"
@@ -305,10 +313,10 @@ if (Test-Path -LiteralPath $devDriveImage) {
         Mount-DiskImage -ImagePath $devDriveImage | Out-Null
         Write-Host "Attached: $devDriveImage"
     }
-} elseif ((Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue).FileSystem -eq "ReFS") {
+} elseif (Test-DevDrive $devDriveLetter) {
     Write-Host "Using the existing Dev Drive ${devDriveLetter}:"
 } elseif (Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue) {
-    Write-Warning "Skipped the Dev Drive: ${devDriveLetter}: is already in use"
+    Write-Warning "Skipped the Dev Drive: ${devDriveLetter}: is in use by a volume that is not a Dev Drive"
 } elseif (-not (Get-Command Format-Volume).Parameters.ContainsKey("DevDrive")) {
     Write-Warning "Skipped the Dev Drive: this version of Windows does not support Dev Drive"
 } else {
@@ -346,7 +354,7 @@ if (Test-Path -LiteralPath $devDriveImage) {
         -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) | Out-Null
 }
 
-if ((Get-Volume -DriveLetter $devDriveLetter -ErrorAction SilentlyContinue).FileSystem -eq "ReFS") {
+if (Test-DevDrive $devDriveLetter) {
     $packageCaches = [ordered]@{
         NUGET_PACKAGES           = "nuget"
         NUGET_HTTP_CACHE_PATH    = "nuget-http"
