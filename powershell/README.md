@@ -36,11 +36,13 @@ Recorded measurements:
 | `startup / mise` | Finding mise, refreshing its activation cache if needed, and loading it |
 | `startup / git-alias` | Finding Git and configuring the Bash alias |
 | `startup / profile-total` | The whole shared profile, including instrumentation overhead |
-| `startup / first-idle` | Deferred PSReadLine configuration and the initial mise hook |
-| `hook / mise` | Runtime mise environment refreshes, including directory changes |
+| `startup / first-idle` | Deferred PSReadLine configuration |
+| `hook / mise` | Environment refreshes at the first prompt, on directory changes, and during explicit refreshes |
 
-Stage measurements overlap: the profile total includes startup stages, and the
-first idle action includes its mise hook. Do not add all rows together.
+The profile total includes the startup stages that run before the first prompt.
+The first prompt runs the mise hook once and restores the original prompt.
+After editing a mise configuration in the current directory, run `_mise_hook`
+to refresh the environment without changing directories.
 Durations use a monotonic stopwatch.
 
 Each record includes `previous_write_ms`, the serialization and disk-write cost
@@ -49,7 +51,8 @@ its contribution visible. The logs contain no command text, command output, or
 environment variable values. Paths and machine names are included.
 
 Files roll over at midnight UTC or approximately 10 MiB. Files last written more
-than 30 days ago are removed on profile load. Disk or serialization failures
+than 30 days ago are removed on the first enabled profile load each UTC day.
+Sessions share a `last-cleanup` marker to avoid repeated scans. Disk or serialization failures
 disable logging for that session without interrupting the shell; inspect
 `$global:PwshPerformance.LastError` for the reason.
 

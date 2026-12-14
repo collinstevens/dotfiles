@@ -11,7 +11,16 @@ if ($miseExe) {
         -not (Select-String -Path $miseCache -Pattern $miseExe -SimpleMatch -Quiet)) {
         & $miseExe activate pwsh | Where-Object { $_ -ne '_mise_hook' -and $_ -notmatch '^\$\{Env:(Path|__MISE_ORIG_PATH)\}=' } | Set-Content $miseCache
     }
+    $promptBeforeMise = $function:prompt
     . $miseCache
+    if ($function:prompt -ne $promptBeforeMise) {
+        $global:pwshOriginalPrompt = $promptBeforeMise
+        function global:prompt {
+            $function:global:prompt = $global:pwshOriginalPrompt
+            _mise_hook
+            & $global:pwshOriginalPrompt
+        }
+    }
 }
 Write-PwshPerformance -Event startup -Stage mise -DurationMs $pwshStageTimer.Elapsed.TotalMilliseconds
 $pwshStageTimer.Restart()
@@ -36,10 +45,6 @@ $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCoun
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
     try {
         Set-PSReadLineOption -BellStyle None
-
-        if (Test-Path Function:\_mise_hook) {
-            _mise_hook
-        }
     } finally {
         Write-PwshPerformance -Event startup -Stage first-idle -DurationMs $timer.Elapsed.TotalMilliseconds
     }

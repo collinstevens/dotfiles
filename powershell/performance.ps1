@@ -102,12 +102,32 @@ function Get-PwshPerformance {
     } | Sort-Object MaxMs -Descending
 }
 
+function Remove-ExpiredPwshTelemetry {
+    $directory = $global:PwshPerformance.Directory
+    $now = [DateTime]::UtcNow
+    $marker = Join-Path $directory 'last-cleanup'
+    if ([IO.File]::GetLastWriteTimeUtc($marker) -ge $now.Date) { return }
+
+    try {
+        $lock = [IO.File]::Open($marker, 'OpenOrCreate', 'ReadWrite', 'None')
+    } catch [IO.IOException] {
+        return
+    }
+    try {
+        if ($lock.Length -gt 0 -and [IO.File]::GetLastWriteTimeUtc($marker) -ge $now.Date) { return }
+        Get-ChildItem -LiteralPath $directory -Filter '*.jsonl' -File |
+            Where-Object LastWriteTimeUtc -lt $now.AddDays(-30) |
+            Remove-Item -Force -ErrorAction Stop
+        $lock.WriteByte(1)
+    } finally {
+        $lock.Dispose()
+    }
+}
+
 if ($global:PwshPerformance.Enabled) {
     try {
         $null = [System.IO.Directory]::CreateDirectory($global:PwshPerformance.Directory)
-        Get-ChildItem -LiteralPath $global:PwshPerformance.Directory -Filter '*.jsonl' -File |
-            Where-Object LastWriteTimeUtc -lt ([DateTime]::UtcNow.AddDays(-30)) |
-            Remove-Item -Force -ErrorAction Stop
+        Remove-ExpiredPwshTelemetry
     } catch {
         $global:PwshPerformance.Enabled = $false
         $global:PwshPerformance.LastError = $_.Exception.Message
