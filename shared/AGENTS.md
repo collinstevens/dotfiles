@@ -109,18 +109,16 @@ When I invoke `/distill-issue` with one or more GitHub issues, follow `~/.claude
 
 # Code Comments
 
-- Never write new code comments. If code seems to need a comment, rewrite the code to be self-explanatory instead.
-- When modifying code, delete any existing comments the change invalidates.
-- Leave existing comments alone when the code they relate to isn't being modified.
-- These rules govern only code I ask you to write or change. They are not review criteria. When reviewing a PR, diff, or someone else's code, never flag comments for existing or being added. Flag a comment only when it is wrong, misleading, or stale relative to the code.
+- Match the comment conventions of the surrounding code. When there is no established convention, do not write new comments; make the code self-explanatory instead.
+- When modifying code, update or delete comments the change invalidates; leave unrelated comments alone.
+- In code reviews, flag a comment only when it is wrong, misleading, or stale.
 
 # Tests
 
-- Never write or commit a new test unless the user explicitly asks for one.
-- Avoid tautological tests and change-detector tests that mirror implementation details or derive expected results from the same logic being tested. Test observable behavior against independently defined expectations; refactoring that preserves behavior should not require mechanical test updates.
-- If a code change breaks an existing test, check whether it caught a regression or merely detected an implementation change. Fix regressions; rewrite or remove change-detector tests instead of mechanically updating them.
-- Temporary tests are allowed to confirm behavior or validate an assumption, but remove them before committing so they are never left in the tree.
-- These rules govern only code I ask you to write or change. They are not review criteria. When reviewing a PR, diff, or someone else's code, never flag tests for existing or being added. Flag a test only when it is broken, tautological, or a change detector.
+- Test observable behavior against independent expectations. Avoid tautological tests that derive expectations from the tested logic and change-detector tests that break on behavior-preserving refactors.
+- When a change breaks an existing test, fix regressions; rewrite or remove change-detector tests instead of updating them mechanically.
+- Remove temporary tests before committing.
+- In code reviews, flag a test only when it is broken, tautological, or a change detector.
 
 # Writing Style
 - Applies to everything written: replies, commit messages, PR descriptions, review comments, docs.
