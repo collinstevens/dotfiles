@@ -19,6 +19,7 @@
     }
 
     Update-ProcessPath
+    $powerShellPath = Join-Path $env:ProgramFiles "PowerShell\7\pwsh.exe"
 
     if (-not (Test-Application "winget.exe")) {
         Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
@@ -39,7 +40,7 @@
         }
     }
 
-    if (-not (Test-Application "pwsh.exe")) {
+    if (-not (Test-Path -LiteralPath $powerShellPath)) {
         $metadata = Invoke-RestMethod https://raw.githubusercontent.com/PowerShell/PowerShell/master/tools/metadata.json
         $release = @($metadata.LTSReleaseTag)[0] -replace '^v'
         $architecture = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
@@ -59,8 +60,8 @@
         }
 
         Update-ProcessPath
-        if (-not (Test-Application "pwsh.exe")) {
-            throw "PowerShell $release was installed but pwsh.exe is not available"
+        if (-not (Test-Path -LiteralPath $powerShellPath)) {
+            throw "PowerShell $release was installed but $powerShellPath is not available"
         }
     }
 
@@ -108,7 +109,7 @@ if (-not $PSScriptRoot) {
             }
         }
 
-        & pwsh.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $directory "init-windows.ps1")
+        & $powerShellPath -NoProfile -ExecutionPolicy Bypass -File (Join-Path $directory "init-windows.ps1")
         if ($LASTEXITCODE -ne 0) {
             throw "init-windows.ps1 failed"
         }
@@ -116,8 +117,10 @@ if (-not $PSScriptRoot) {
     return
 }
 
+$powerShellHome = Join-Path $env:ProgramFiles "PowerShell\7"
+
 if ($PSVersionTable.PSEdition -ne "Core") {
-    & pwsh.exe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath
+    & (Join-Path $powerShellHome "pwsh.exe") -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath
     exit $LASTEXITCODE
 }
 
@@ -672,8 +675,8 @@ $links = @(
     @{ Source = ".ori\agent\config.toml"; Target = "$HOME\.ori\agent\config.toml" },
     @{ Source = ".ori\agent\model-overlay.json"; Target = "$HOME\.ori\agent\model-overlay.json" },
     @{ Source = ".claude\keybindings.json"; Target = "$HOME\.claude\keybindings.json" },
-    @{ Source = "powershell\profile.ps1"; Target = $PROFILE.AllUsersAllHosts },
-    @{ Source = "powershell\performance.ps1"; Target = (Join-Path (Split-Path $PROFILE.AllUsersAllHosts -Parent) "performance.ps1") }
+    @{ Source = "powershell\profile.ps1"; Target = Join-Path $powerShellHome "profile.ps1" },
+    @{ Source = "powershell\performance.ps1"; Target = Join-Path $powerShellHome "performance.ps1" }
 )
 
 $pkg = Get-AppxPackage -Name "Microsoft.WindowsTerminal" -ErrorAction SilentlyContinue
