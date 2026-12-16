@@ -1,2 +1,2 @@
-model = "openai/gpt-6.3-astra"
+model = "google/gemini-4-neon"
 effort = "medium"
