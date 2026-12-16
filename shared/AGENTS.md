@@ -7,6 +7,10 @@
 - Keep a local recovery reference before rewriting published history. When pushing rewritten history is authorized, use `--force-with-lease=<ref>:<expected-remote-commit>` with an explicit expected remote commit.
 - Use conventional commits https://www.conventionalcommits.org/en/v1.0.0
 
+# GitHub Issues
+
+When I invoke `/distill-issue` with one or more GitHub issues, follow `~/.claude/skills/distill-issue/SKILL.md`. Use `--preview` for drafts.
+
 # Pull Request Guidelines
 
 - Before writing a PR title or description, check the repository for its own PR guidance, such as `CONTRIBUTING.md` or a GitHub pull request template (`PULL_REQUEST_TEMPLATE.md` or a `PULL_REQUEST_TEMPLATE/` directory in the repo root, `.github/`, or `docs/`). If the repository has its own guidance, follow it instead of the defaults below.

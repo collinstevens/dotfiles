@@ -59,7 +59,7 @@ The installers merge the Chrome DevTools servers from `.ori/agent/mcp.json` into
 ### Shared skills
 Each directory in `shared/skills/` is one skill, with a `SKILL.md`, an `agents/openai.yaml` for Codex, and any `references/` or `scripts/` it needs. All installers replace `$HOME/.claude/skills/<skill>` and `$HOME/.codex/skills/<skill>` with a copy of the whole directory, so adding a skill does not require changing the installers. Skills that exist only in the home directories are left alone, and removing a skill from the repository does not remove installed copies.
 
-Every skill except `git-cleanup` and `narrative-rewrite` comes from the MIT-licensed [pstack plugin](https://github.com/cursor/plugins/tree/main/pstack) at commit `8bfaf67`. `shared/skills/LICENSE-pstack` holds its license. The `principle-*` skills are unmodified. The others are edited only where upstream depended on Cursor or on pstack's `poteto-mode` skill, which is not adopted:
+Every skill except `distill-issue`, `git-cleanup`, and `narrative-rewrite` comes from the MIT-licensed [pstack plugin](https://github.com/cursor/plugins/tree/main/pstack) at commit `8bfaf67`. `shared/skills/LICENSE-pstack` holds its license. The `principle-*` skills are unmodified. The others are edited only where upstream depended on Cursor or on pstack's `poteto-mode` skill, which is not adopted:
 
 - Cursor model slugs, `~/.cursor/rules/pstack-models.mdc`, and `subagent_type` values became harness-neutral wording in `how`, `figure-it-out`, and `recall`.
 - `.cursor/` skill and transcript paths became Claude Code and Codex paths in `no-prose`, `recall`, and `reflect`.
