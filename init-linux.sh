@@ -334,6 +334,7 @@ links=(
     ".config/opencode/opencode.jsonc:$HOME/.config/opencode/opencode.jsonc"
     ".ori/config.json:$HOME/.ori/config.json"
     ".ori/agent/config.toml:$HOME/.ori/agent/config.toml"
+    ".ori/agent/model-overlay.json:$HOME/.ori/agent/model-overlay.json"
     ".claude/keybindings.json:$HOME/.claude/keybindings.json"
 )
 

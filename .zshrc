@@ -1,4 +1,5 @@
 export PATH="$HOME/.local/bin:$HOME/.dotnet/tools:$PATH"
+export ORI_MODEL_OVERLAY="$HOME/.ori/agent/model-overlay.json"
 
 if [[ "$PWD" == "$HOME" && -d "$HOME/projects" ]]; then
     cd "$HOME/projects"

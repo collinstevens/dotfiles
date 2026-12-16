@@ -670,6 +670,7 @@ $links = @(
     @{ Source = ".config\opencode\opencode.jsonc"; Target = "$HOME\.config\opencode\opencode.jsonc" },
     @{ Source = ".ori\config.json"; Target = "$HOME\.ori\config.json" },
     @{ Source = ".ori\agent\config.toml"; Target = "$HOME\.ori\agent\config.toml" },
+    @{ Source = ".ori\agent\model-overlay.json"; Target = "$HOME\.ori\agent\model-overlay.json" },
     @{ Source = ".claude\keybindings.json"; Target = "$HOME\.claude\keybindings.json" },
     @{ Source = "powershell\profile.ps1"; Target = $PROFILE.AllUsersAllHosts },
     @{ Source = "powershell\performance.ps1"; Target = (Join-Path (Split-Path $PROFILE.AllUsersAllHosts -Parent) "performance.ps1") }
@@ -708,6 +709,10 @@ foreach ($link in $links) {
     Copy-Item -Path $sourceFile -Destination $target
     Write-Host "Copied: $sourceFile -> $target"
 }
+
+$oriModelOverlay = Join-Path $HOME ".ori\agent\model-overlay.json"
+[Environment]::SetEnvironmentVariable("ORI_MODEL_OVERLAY", $oriModelOverlay, "User")
+$env:ORI_MODEL_OVERLAY = $oriModelOverlay
 
 & mise.exe exec node@latest -- node (Join-Path $PSScriptRoot ".ori\configure-mcp.mjs")
 if ($LASTEXITCODE -ne 0) {

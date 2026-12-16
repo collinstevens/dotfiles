@@ -56,6 +56,8 @@ The repo root `AGENTS.md` provides project guidance and is **not** installed. Ma
 
 The installers merge the Chrome DevTools servers from `.ori/agent/mcp.json` into `$HOME/.ori/agent/mcp.json` with `.ori/configure-mcp.mjs`, run with the global mise `node`. Other local servers stay in place. The same script sets `transcript_style` to `compact` in `$HOME/.ori/agent/tui-settings.json` and keeps the file's other settings.
 
+Ori Code has no setting for its auto-compaction threshold. It compacts a thread when its estimated context reaches 85% of the model's catalog `context_length`. The installers copy `.ori/agent/model-overlay.json` to `$HOME/.ori/agent/model-overlay.json` and point `ORI_MODEL_OVERLAY` at it: the User environment on Windows, `.bashrc` on Linux, and `.zshrc` on macOS. The overlay lowers `context_length` so threads compact earlier. GPT-6.3 Astra's input price doubles above 272k prompt tokens, and Ori's context estimate for Astra runs about twice the real count, so its 500k setting compacts at roughly 170–230k real tokens. Gemini 4 Neon's 350k setting compacts at about 300k. Ori's server reads the variable when it starts, so quit every `ori-code` process after a change.
+
 ### Shared skills
 Each directory in `shared/skills/` is one skill, with a `SKILL.md`, an `agents/openai.yaml` for Codex, and any `references/` or `scripts/` it needs. All installers replace `$HOME/.claude/skills/<skill>` and `$HOME/.codex/skills/<skill>` with a copy of the whole directory, so adding a skill does not require changing the installers. Skills that exist only in the home directories are left alone, and removing a skill from the repository does not remove installed copies.
 

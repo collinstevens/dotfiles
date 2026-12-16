@@ -158,5 +158,7 @@ export PATH="$HOME/.amp/bin:$PATH"
 
 export CLAUDE_CONFIG_DIR="$HOME/.claude"
 
+export ORI_MODEL_OVERLAY="$HOME/.ori/agent/model-overlay.json"
+
 # Allow `code .` from WSL without importing the entire Windows PATH
 export PATH="$PATH:/mnt/c/Program Files/Microsoft VS Code/bin"

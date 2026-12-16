@@ -1,0 +1,4 @@
+{
+  "openai/gpt-6.3-astra": { "context_length": 500000 },
+  "google/gemini-4-neon": { "context_length": 350000 }
+}
