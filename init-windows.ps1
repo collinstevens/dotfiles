@@ -370,8 +370,14 @@ if (Test-DevDrive $devDriveLetter) {
         PIP_CACHE_DIR            = "pip"
         UV_CACHE_DIR             = "uv"
         GOMODCACHE               = "go-mod"
+        GOCACHE                  = "go-build"
         PLAYWRIGHT_BROWSERS_PATH = "playwright"
         HF_HUB_CACHE             = "huggingface"
+        # Don't re-add TF_PLUGIN_CACHE_DIR. Terraform's shared plugin cache isn't safe for concurrent
+        # runs (https://github.com/hashicorp/terraform/issues/31964), and parallel init, validate,
+        # and test runs fail on it with "being used by another process".
+        # TF_PLUGIN_CACHE_DIR      = "terraform"
+        TRIVY_CACHE_DIR          = "trivy"
     }
     foreach ($packageCache in $packageCaches.GetEnumerator()) {
         $packageCacheDirectory = Join-Path "${devDriveLetter}:\packages" $packageCache.Value
