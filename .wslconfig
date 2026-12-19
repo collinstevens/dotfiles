@@ -1,2 +1,6 @@
 [wsl2]
 networkingMode=mirrored
+memory=16GB
+
+[experimental]
+autoMemoryReclaim=gradual
