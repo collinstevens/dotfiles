@@ -74,11 +74,10 @@ cddir() {
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
-alias cj='container=lxc firejail --profile=~/claude.firejail.profile --read-write=$PWD claude --remote-control --dangerously-skip-permissions'
-alias cy='claude --remote-control --dangerously-skip-permissions'
-alias cys='claude --remote-control --dangerously-skip-permissions --setting-sources=user'
-alias cyc='claude --remote-control --dangerously-skip-permissions --chrome'
-alias cysc='claude --remote-control --dangerously-skip-permissions --setting-sources=user --chrome'
+alias cy='claude --chrome'
+alias cys='claude --setting-sources=user --chrome'
+alias cyr='claude --remote-control --chrome'
+alias cysr='claude --remote-control --setting-sources=user --chrome'
 
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile

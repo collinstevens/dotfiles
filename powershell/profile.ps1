@@ -73,19 +73,19 @@ function global:cdtemp {
 }
 
 function global:cy {
-    claude --remote-control --dangerously-skip-permissions @args
+    claude --chrome @args
 }
 
 function global:cys {
-    claude --remote-control --dangerously-skip-permissions --setting-sources=user @args
+    claude --setting-sources=user --chrome @args
 }
 
-function global:cyc {
-    claude --remote-control --dangerously-skip-permissions --chrome @args
+function global:cyr {
+    claude --remote-control --chrome @args
 }
 
-function global:cysc {
-    claude --remote-control --dangerously-skip-permissions --setting-sources=user --chrome @args
+function global:cysr {
+    claude --remote-control --setting-sources=user --chrome @args
 }
 
 function global:reloadenv {
