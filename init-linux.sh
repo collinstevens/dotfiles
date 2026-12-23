@@ -367,7 +367,7 @@ done
 
 for skill_dir in "$SCRIPT_DIR"/shared/skills/*/; do
     skill="$(basename "$skill_dir")"
-    for skills_root in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+    for skills_root in "$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.ori/agent/skills"; do
         rm -rf "${skills_root:?}/$skill"
         mkdir -p "$skills_root"
         cp -R "${skill_dir%/}" "$skills_root/$skill"

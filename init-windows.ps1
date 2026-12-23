@@ -749,17 +749,8 @@ if ($LASTEXITCODE -ne 0) {
     throw "Failed to configure Ori Code"
 }
 
-$oriConfigDirectory = Join-Path $HOME ".ori"
-if (Test-Path $oriConfigDirectory) {
-    & icacls.exe $oriConfigDirectory /setowner "*$currentUserSid" /T /C /Q
-    if ($LASTEXITCODE -ne 0) {
-        throw "Unable to take ownership of $oriConfigDirectory"
-    }
-    Write-Host "Repaired ownership: $oriConfigDirectory"
-}
-
 foreach ($skill in Get-ChildItem -Path (Join-Path $PSScriptRoot "shared\skills") -Directory) {
-    foreach ($skillsRoot in "$HOME\.claude\skills", "$HOME\.codex\skills") {
+    foreach ($skillsRoot in "$HOME\.claude\skills", "$HOME\.codex\skills", "$HOME\.ori\agent\skills") {
         $target = Join-Path $skillsRoot $skill.Name
         if (Test-Path $target) {
             Remove-Item $target -Recurse -Force
@@ -770,6 +761,15 @@ foreach ($skill in Get-ChildItem -Path (Join-Path $PSScriptRoot "shared\skills")
         Copy-Item -Path $skill.FullName -Destination $target -Recurse
         Write-Host "Copied: $($skill.FullName) -> $target"
     }
+}
+
+$oriConfigDirectory = Join-Path $HOME ".ori"
+if (Test-Path $oriConfigDirectory) {
+    & icacls.exe $oriConfigDirectory /setowner "*$currentUserSid" /T /C /Q
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to take ownership of $oriConfigDirectory"
+    }
+    Write-Host "Repaired ownership: $oriConfigDirectory"
 }
 
 $retiredAgentSummaryPreload = Join-Path $HOME ".claude\no-agent-summary.js"
