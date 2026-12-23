@@ -108,6 +108,9 @@ Each kill is appended to `$HOME/.claude/reaped-shells.log`. A background command
 ### Blender permission rules
 `init-windows.ps1` replaces `$HOME/.claude/settings.json`. When Blender is installed under `$env:ProgramFiles\Blender Foundation`, it carries the existing `mcp__blender` rules in `permissions.allow`, `permissions.ask`, and `permissions.deny` over to the new file. It never adds a rule of its own. The Blender add-on and the user-scope `blender` MCP server are set up by hand, and no installer manages them.
 
+### Unreal Engine plugin for Claude
+When Unreal Engine is installed, `init-windows.ps1` runs `.claude/configure-unreal.ps1` to install and enable Epic's `unreal-engine-skills-for-claude-code` plugin. It finds engines through `HKCU:\SOFTWARE\Epic Games\Unreal Engine\Builds` and the older launcher's `LauncherInstalled.dat`. On other machines it does nothing. It must run after the dotfiles are copied, because replacing `$HOME/.claude/settings.json` disables the plugin. Do not add the plugin to `.claude/settings-windows.json`, which every Windows machine shares.
+
 ### Claude agent progress summaries
 `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` in the `env` block of `.claude/settings-unix.json` and `.claude/settings-windows.json` stops Claude Code from sending each background agent's full transcript to the model every 30 seconds to refresh its 3–5 word status line. Restart Claude Code, including `claude daemon stop --any`, after the setting changes.
 

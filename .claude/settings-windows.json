@@ -8,16 +8,7 @@
   },
   "autoMemoryEnabled": false,
   "enabledPlugins": {
-    "cc-plugin-you-should-know@builtin": true,
-    "unreal-engine-skills-for-claude-code@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "claude-plugins-official": {
-      "source": {
-        "source": "github",
-        "repo": "anthropics/claude-plugins-official"
-      }
-    }
+    "cc-plugin-you-should-know@builtin": true
   },
   "model": "opus",
   "modelSettings": {

@@ -783,6 +783,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Unable to merge Codex settings"
 }
 & (Join-Path $PSScriptRoot ".claude\configure-mcp.ps1")
+& (Join-Path $PSScriptRoot ".claude\configure-unreal.ps1")
 & (Join-Path $PSScriptRoot "ssh-keys\authorize.ps1")
 
 Copy-WslSystemFile -Source "wsl.conf" -Target "/etc/wsl.conf"
