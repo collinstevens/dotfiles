@@ -65,12 +65,7 @@ When I invoke `/distill-issue` with one or more GitHub issues, follow `~/.claude
 
 # Git Worktrees
 
-- When creating a worktree, use the directory specified below for the current agent unless the user explicitly requests another location or has configured an override.
-- Claude Code: use `<repo-root>/.claude/worktrees/<name>`.
-- Grok: use `<repo-root>/.grok/worktrees/<name>`.
-- Codex: use `<repo-root>/.codex/worktrees/<name>`.
-- Amp: use `<repo-root>/.claude/worktrees/<name>`.
-- Ori Code: use `<repo-root>/.claude/worktrees/<name>`.
+- Create worktrees in `<repo-root>/.claude/worktrees/<name>`, whichever agent you are, unless the user explicitly requests another location.
 - Resolve `<repo-root>` from the original repository checkout. Do not nest new worktrees inside an existing linked worktree.
 
 # GitHub CLI Authentication
