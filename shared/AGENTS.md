@@ -85,6 +85,15 @@ When I invoke `/distill-issue` with one or more GitHub issues, follow `~/.claude
   - Other CLIs: `aspire`, `az` (from `azure-cli`), `git-lfs`, `jq`, `rg`, `uv`, `wrangler` (from `npm:wrangler`), and `yq`.
 - On Windows, `jq` writes CRLF line endings, even in Git Bash. When its output feeds another command through `$(...)`, `mapfile`, `read`, `xargs`, or a comparison, pass `-b` (`--binary`, Windows only) or pipe it through `tr -d '\r'`. Otherwise every value keeps a trailing `\r`. jq reports no error, and the next tool fails later with a misleading message, such as an Azure managed identity whose client ID no longer matches.
 
+# Terraform
+
+- Never run Terraform locally. Provider downloads fill my disk: leftover ones once took up 26 GB of the temp folder. This covers every `terraform` subcommand, including `init`, `validate`, `fmt`, `plan`, `test`, and `providers lock`, and the tools around it, such as `tofu`, `terragrunt`, and `tflint`.
+- The ban includes indirect runs. Before running a `mise` task, script, or aggregate check in a repository with `.tf` files, read what it runs. If it calls Terraform, run only the parts that don't.
+- This rule overrides any repository's `AGENTS.md`, `CONTRIBUTING.md`, or skill that says to run Terraform checks before pushing.
+- Don't work around the rule with another drive, a shared `TF_PLUGIN_CACHE_DIR`, a container, or WSL. They still fill my disks.
+- Let CI do it. Edit the `.tf` files by hand in `terraform fmt` style, push the branch when pushing is authorized, and read the format, lint, validate, and plan results from the GitHub Actions job logs. Fix failures from those logs and push again.
+- Until CI has run, say that the Terraform changes are unverified. If a change needs a command that CI doesn't run, such as regenerating `.terraform.lock.hcl`, tell me instead of running it.
+
 # Interpreters and Runaway Output
 
 - On Windows, never run `python`, `python3`, or another interpreter with empty stdin from Git Bash. An empty heredoc or `</dev/null` starts the interactive REPL instead of exiting. The REPL can fail to read the console size and print the same traceback in an endless loop. The captured output can then fill the disk.
