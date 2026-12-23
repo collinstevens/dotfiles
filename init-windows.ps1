@@ -697,6 +697,18 @@ if (-not $pkg) {
 $wtSettingsTarget = Join-Path $env:LOCALAPPDATA "Packages\$($pkg.PackageFamilyName)\LocalState\settings.json"
 $links += @{ Source = "windows-terminal\settings.json"; Target = $wtSettingsTarget }
 
+$claudeSettingsPath = Join-Path $HOME ".claude\settings.json"
+$blenderPermissions = @{}
+if ((Test-Path (Join-Path $env:ProgramFiles "Blender Foundation\Blender *\blender.exe")) -and (Test-Path -LiteralPath $claudeSettingsPath)) {
+    $previousClaudeSettings = Get-Content -LiteralPath $claudeSettingsPath -Raw | ConvertFrom-Json -AsHashtable
+    foreach ($permissionList in "allow", "ask", "deny") {
+        $rules = @($previousClaudeSettings.permissions.$permissionList | Where-Object { $_ -match '^mcp__blender(__|$)' })
+        if ($rules.Count -gt 0) {
+            $blenderPermissions[$permissionList] = $rules
+        }
+    }
+}
+
 foreach ($link in $links) {
     $sourceFile = Join-Path $PSScriptRoot $link.Source
     $target = $link.Target
@@ -717,6 +729,15 @@ foreach ($link in $links) {
     }
     Copy-Item -Path $sourceFile -Destination $target
     Write-Host "Copied: $sourceFile -> $target"
+}
+
+if ($blenderPermissions.Count -gt 0) {
+    $claudeSettings = Get-Content -LiteralPath $claudeSettingsPath -Raw | ConvertFrom-Json -AsHashtable
+    foreach ($permissionList in $blenderPermissions.Keys) {
+        $claudeSettings.permissions[$permissionList] = @(@($claudeSettings.permissions[$permissionList]) + $blenderPermissions[$permissionList] | Where-Object { $_ } | Select-Object -Unique)
+    }
+    $claudeSettings | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $claudeSettingsPath
+    Write-Host "Kept the Blender permission rules: $claudeSettingsPath"
 }
 
 $oriModelOverlay = Join-Path $HOME ".ori\agent\model-overlay.json"

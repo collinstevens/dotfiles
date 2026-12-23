@@ -105,6 +105,9 @@ When `D:` is a Dev Drive, the installer points the package caches at `D:\package
 
 Each kill is appended to `$HOME/.claude/reaped-shells.log`. A background command that should outlive its session must not be started through a Claude tool shell.
 
+### Blender permission rules
+`init-windows.ps1` replaces `$HOME/.claude/settings.json`. When Blender is installed under `$env:ProgramFiles\Blender Foundation`, it carries the existing `mcp__blender` rules in `permissions.allow`, `permissions.ask`, and `permissions.deny` over to the new file. It never adds a rule of its own. The Blender add-on and the user-scope `blender` MCP server are set up by hand, and no installer manages them.
+
 ### Claude agent progress summaries
 `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` in the `env` block of `.claude/settings-unix.json` and `.claude/settings-windows.json` stops Claude Code from sending each background agent's full transcript to the model every 30 seconds to refresh its 3–5 word status line. Restart Claude Code, including `claude daemon stop --any`, after the setting changes.
 
