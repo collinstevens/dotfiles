@@ -87,7 +87,7 @@ When I invoke `/distill-issue` with one or more GitHub issues, follow `~/.claude
 
 # Interpreters and Runaway Output
 
-- On Windows, never run `python`, `python3`, or another interpreter with empty stdin from Git Bash. An empty heredoc or `</dev/null` starts the interactive REPL instead of exiting. Under Python 3.13, the REPL fails to read the console size and prints the same traceback in an endless loop. One such command wrote 89 GB to its captured output in eight hours and filled `C:\`.
+- On Windows, never run `python`, `python3`, or another interpreter with empty stdin from Git Bash. An empty heredoc or `</dev/null` starts the interactive REPL instead of exiting. The REPL can fail to read the console size and print the same traceback in an endless loop. The captured output can then fill the disk.
 - Never leave a placeholder such as `python3 - file <<'EOF'` with an empty body in a command. Delete it. Pass a real program through `-c`, a script file, or a non-empty heredoc.
 - When a command times out and keeps running in the background, decide right then whether its result still matters. If it doesn't, stop it before doing anything else. Never finish a task while a background command that nothing waits for is still running.
 - Bound the output of any command that can loop or stream. Wrap it in `timeout`, or pipe it through `head -c` or `tail`.
@@ -117,8 +117,8 @@ When I invoke `/distill-issue` with one or more GitHub issues, follow `~/.claude
 
 # Writing Style
 - Applies to everything written: replies, commit messages, PR descriptions, review comments, docs.
-- Never tack a commentary clause onto a sentence. No `, and that ...`, `, and this ...`, or `, which ...` where the pronoun stands for the whole preceding clause. End the sentence, then state the consequence as its own sentence with a concrete subject.
-- Never use dramatic temporal hinges: `the moment X`, `as soon as X`, `the day X`, `the second X`. Write `if X` or `when X`.
+- End a sentence before commenting on it. State the consequence as its own sentence with a concrete subject, not in a trailing `, which ...` or `, and this ...` clause whose pronoun stands for the whole preceding clause.
+- Introduce a condition with `if X` or `when X`, not with a dramatic hinge such as `the moment X` or `as soon as X`.
 - Always use the Oxford comma. Write `milk, eggs, and cheese`, not `milk, eggs and cheese`.
 - Use `that` for restrictive clauses and `which` with a comma for nonrestrictive clauses. Write `the file that failed` and `the installer, which runs on Windows,`.
 - Hyphenate compound modifiers before a noun, but not after it, and never after an `-ly` adverb. Write `a well-known tool`, `the tool is well known`, and `a highly rated tool`.
